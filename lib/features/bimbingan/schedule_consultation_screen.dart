@@ -96,27 +96,50 @@ class _ScheduleConsultationScreenState extends State<ScheduleConsultationScreen>
             padding: const EdgeInsets.all(20),
             children: [
               const _Label('Pilih Tanggal'),
+              // UPDATE Sesi 15: Perbaiki affordance date picker
               InkWell(
                 onTap: _pickDate,
                 borderRadius: BorderRadius.circular(14),
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                   decoration: BoxDecoration(
-                    color: Colors.white,
-                    border: Border.all(color: AppColors.divider),
+                    color: AppColors.primary.withValues(alpha: 0.05),
+                    border: Border.all(color: AppColors.primary.withValues(alpha: 0.35), width: 1.5),
                     borderRadius: BorderRadius.circular(14),
                   ),
                   child: Row(
                     children: [
-                      const Icon(Icons.calendar_today_outlined, size: 20),
+                      Container(
+                        padding: const EdgeInsets.all(8),
+                        decoration: BoxDecoration(
+                          color: AppColors.primary.withValues(alpha: 0.12),
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: const Icon(Icons.calendar_today_rounded,
+                            size: 20, color: AppColors.primary),
+                      ),
                       const SizedBox(width: 12),
                       Expanded(
-                        child: Text(
-                          DateFormat('EEEE, d MMMM yyyy', 'id_ID').format(_selectedDate),
-                          style: const TextStyle(fontWeight: FontWeight.w600),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Text(
+                              'Ketuk untuk pilih tanggal',
+                              style: TextStyle(
+                                fontSize: 11,
+                                color: AppColors.primary,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              DateFormat('EEEE, d MMMM yyyy', 'id_ID').format(_selectedDate),
+                              style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
+                            ),
+                          ],
                         ),
                       ),
-                      const Icon(Icons.chevron_right_rounded, color: AppColors.textHint),
+                      const Icon(Icons.edit_calendar_rounded, color: AppColors.primary, size: 22),
                     ],
                   ),
                 ),

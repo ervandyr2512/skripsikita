@@ -9,14 +9,29 @@ import 'package:provider/provider.dart';
 import '../../core/constants/app_constants.dart';
 import '../../models/milestone.dart';
 import '../../models/user_profile.dart';
+import '../../shared/widgets/feature_tour_overlay.dart';
 import '../../shared/widgets/gradient_card.dart';
 import '../../viewmodels/auth_viewmodel.dart';
 import '../../viewmodels/reference_viewmodel.dart';
 import '../../viewmodels/timeline_viewmodel.dart';
 import '../../viewmodels/wellness_viewmodel.dart';
 
-class DashboardScreen extends StatelessWidget {
+class DashboardScreen extends StatefulWidget {
   const DashboardScreen({super.key});
+
+  @override
+  State<DashboardScreen> createState() => _DashboardScreenState();
+}
+
+class _DashboardScreenState extends State<DashboardScreen> {
+  @override
+  void initState() {
+    super.initState();
+    // UPDATE Sesi 15: Trigger feature tour setelah first-time login.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) FeatureTourOverlay.maybeShow(context);
+    });
+  }
 
   @override
   Widget build(BuildContext context) {

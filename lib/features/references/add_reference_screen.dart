@@ -79,6 +79,121 @@ class _AddReferenceScreenState extends State<AddReferenceScreen> {
     super.dispose();
   }
 
+  Widget _buildUploadPrompt() {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
+      decoration: BoxDecoration(
+        color: AppColors.primary.withValues(alpha: 0.04),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: AppColors.primary.withValues(alpha: 0.25),
+          width: 1.5,
+        ),
+      ),
+      child: Column(
+        children: [
+          Container(
+            width: 60,
+            height: 60,
+            decoration: BoxDecoration(
+              gradient: AppColors.primaryGradient,
+              borderRadius: BorderRadius.circular(18),
+              boxShadow: [
+                BoxShadow(
+                  color: AppColors.primary.withValues(alpha: 0.25),
+                  blurRadius: 12,
+                  offset: const Offset(0, 4),
+                ),
+              ],
+            ),
+            child: const Icon(
+              Icons.cloud_upload_rounded,
+              color: Colors.white,
+              size: 32,
+            ),
+          ),
+          const SizedBox(height: 14),
+          const Text(
+            'Belum ada file PDF',
+            style: TextStyle(fontWeight: FontWeight.w800, fontSize: 15),
+          ),
+          const SizedBox(height: 4),
+          const Text(
+            'Maks. 25 MB · Format PDF',
+            style: TextStyle(
+              fontSize: 12,
+              color: AppColors.textSecondary,
+            ),
+          ),
+          const SizedBox(height: 16),
+          SizedBox(
+            width: double.infinity,
+            child: ElevatedButton.icon(
+              onPressed: _simulateUpload,
+              icon: const Icon(Icons.upload_file_rounded, color: Colors.white, size: 20),
+              label: const Text('Pilih File PDF'),
+              style: ElevatedButton.styleFrom(
+                minimumSize: const Size.fromHeight(48),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildFileUploadedCard() {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: AppColors.success.withValues(alpha: 0.06),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: AppColors.success.withValues(alpha: 0.4),
+          width: 1.5,
+        ),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 48,
+            height: 48,
+            decoration: BoxDecoration(
+              gradient: AppColors.successGradient,
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: const Icon(Icons.check_rounded, color: Colors.white, size: 26),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'File berhasil diunggah',
+                  style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  _fileName,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 12,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          TextButton(
+            onPressed: _simulateUpload,
+            child: const Text('Ganti'),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -95,59 +210,14 @@ class _AddReferenceScreenState extends State<AddReferenceScreen> {
           child: ListView(
             padding: const EdgeInsets.all(20),
             children: [
-              GestureDetector(
-                onTap: _simulateUpload,
-                child: Container(
-                  padding: const EdgeInsets.all(24),
-                  decoration: BoxDecoration(
-                    color: _hasFile
-                        ? AppColors.success.withValues(alpha: 0.06)
-                        : AppColors.primary.withValues(alpha: 0.04),
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(
-                      color: _hasFile
-                          ? AppColors.success.withValues(alpha: 0.4)
-                          : AppColors.primary.withValues(alpha: 0.3),
-                      style: BorderStyle.solid,
-                      width: 2,
-                    ),
-                  ),
-                  child: Column(
-                    children: [
-                      Container(
-                        width: 56,
-                        height: 56,
-                        decoration: BoxDecoration(
-                          gradient: _hasFile
-                              ? AppColors.successGradient
-                              : AppColors.primaryGradient,
-                          borderRadius: BorderRadius.circular(16),
-                        ),
-                        child: Icon(
-                          _hasFile ? Icons.check_rounded : Icons.cloud_upload_rounded,
-                          color: Colors.white,
-                          size: 28,
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                      Text(
-                        _hasFile ? 'File terunggah' : 'Tap untuk unggah PDF',
-                        style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        _hasFile
-                            ? _fileName
-                            : 'Maks. 25 MB. Format: PDF',
-                        style: const TextStyle(
-                          fontSize: 12,
-                          color: AppColors.textSecondary,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
+              // UPDATE Sesi 15: Perjelas upload area referensi.
+              // Sebelumnya P3 mencoba long-press & swipe dulu karena
+              // dashed border area terlihat seperti drop zone desktop.
+              // Solusi: kombinasi upload area TAP + tombol utama yang eksplisit.
+              if (_hasFile)
+                _buildFileUploadedCard()
+              else
+                _buildUploadPrompt(),
               const SizedBox(height: 24),
               const _Label('Judul Lengkap'),
               TextFormField(

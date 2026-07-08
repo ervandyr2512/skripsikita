@@ -10,6 +10,8 @@ import '../models/user_profile.dart';
 class AuthRepository {
   static const _keyIsAuthenticated = 'is_authenticated';
   static const _keyHasOnboarded = 'has_onboarded';
+  // UPDATE Sesi 15: flag baru untuk feature tour setelah login pertama.
+  static const _keyHasSeenTour = 'has_seen_feature_tour';
 
   UserProfile? _currentUser;
 
@@ -28,6 +30,16 @@ class AuthRepository {
   Future<void> setOnboardingCompleted() async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool(_keyHasOnboarded, true);
+  }
+
+  Future<bool> hasSeenFeatureTour() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getBool(_keyHasSeenTour) ?? false;
+  }
+
+  Future<void> setFeatureTourSeen() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_keyHasSeenTour, true);
   }
 
   Future<UserProfile?> login(String email, String password) async {

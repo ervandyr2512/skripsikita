@@ -234,9 +234,25 @@ Atau gunakan halaman **Daftar Akun** untuk membuat persona kamu sendiri (data te
 
 ---
 
+## 🎯 Usability Improvements (Sesi 15)
+
+Berdasarkan hasil **Usability Testing** dengan 5 partisipan (SUS score 79.0), berikut 5 perbaikan yang sudah diimplementasi:
+
+| # | Improvement | Pain Point Yang Ditangani | File |
+|---|---|---|---|
+| 1 | **Reposisi SkripsiBot ke Bottom Nav** | P3 gagal menemukan SkripsiBot dari Quick Actions | `main_shell.dart`, `app_router.dart` |
+| 2 | **Perbaiki Affordance Date Picker** | 3/5 partisipan bingung field clickable atau harus diketik | `add_milestone_screen.dart`, `schedule_consultation_screen.dart`, `register_screen.dart` |
+| 3 | **Rename "Squad" → "Komunitas"** | P3 & P4 tidak familiar dengan istilah "Squad" | `main_shell.dart`, `squad_screen.dart`, `onboarding_screen.dart` |
+| 4 | **In-App Feature Tour** | P1 & P2 skip onboarding lalu bingung dengan fitur | `feature_tour_overlay.dart`, `dashboard_screen.dart` |
+| 5 | **Perjelas Upload Area Referensi** | P3 mencoba long-press & swipe dulu | `add_reference_screen.dart` |
+
+Setiap perbaikan diberi komentar `UPDATE Sesi 15:` di kode untuk traceability.
+
+---
+
 ## 🧪 Unit Testing & Widget Testing (AFL 3)
 
-Project ini dilengkapi dengan **176 test cases** yang mencakup unit testing untuk model, repository, viewmodel, serta widget testing untuk komponen UI utama. Semua test mengikuti **pola Arrange-Act-Assert (AAA)** dengan komentar eksplisit di setiap test case.
+Project ini dilengkapi dengan **180 test cases** yang mencakup unit testing untuk model, repository, viewmodel, serta widget testing untuk komponen UI utama. Semua test mengikuti **pola Arrange-Act-Assert (AAA)** dengan komentar eksplisit di setiap test case.
 
 ### Struktur Folder Test
 

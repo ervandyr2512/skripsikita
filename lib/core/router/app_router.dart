@@ -55,6 +55,8 @@ class AppRouter {
         GoRoute(path: '/login', builder: (_, __) => const LoginScreen()),
         GoRoute(path: '/register', builder: (_, __) => const RegisterScreen()),
 
+        // UPDATE Usability Testing Sesi 15: SkripsiBot dipindah ke ShellRoute
+        // agar tetap menampilkan bottom navigation & mudah ditemukan.
         ShellRoute(
           builder: (context, state, child) => MainShell(child: child),
           routes: [
@@ -63,6 +65,7 @@ class AppRouter {
             GoRoute(path: '/bimbingan', builder: (_, __) => const BimbinganScreen()),
             GoRoute(path: '/references', builder: (_, __) => const ReferencesScreen()),
             GoRoute(path: '/squad', builder: (_, __) => const SquadScreen()),
+            GoRoute(path: '/skripsibot', builder: (_, __) => const SkripsiBotScreen()),
           ],
         ),
 
@@ -71,7 +74,6 @@ class AppRouter {
         GoRoute(path: '/add-reference', builder: (_, __) => const AddReferenceScreen()),
         GoRoute(path: '/wellness', builder: (_, __) => const WellnessScreen()),
         GoRoute(path: '/mood-history', builder: (_, __) => const MoodHistoryScreen()),
-        GoRoute(path: '/skripsibot', builder: (_, __) => const SkripsiBotScreen()),
         GoRoute(path: '/profile', builder: (_, __) => const ProfileScreen()),
       ],
       errorBuilder: (context, state) => Scaffold(

@@ -43,7 +43,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       gradient: AppColors.accentGradient,
       title: 'Kamu Tidak Sendirian',
       subtitle:
-          'Bergabung dengan squad mahasiswa lain, lakukan check-in harian, dan jaga kesehatan mental melalui Wellness Corner.',
+          'Bergabung dengan komunitas mahasiswa lain, lakukan check-in harian, dan jaga kesehatan mental melalui Wellness Corner.',
     ),
   ];
 

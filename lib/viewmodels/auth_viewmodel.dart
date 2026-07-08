@@ -19,17 +19,22 @@ class AuthViewModel extends ChangeNotifier {
   bool _hasCompletedOnboarding = false;
   bool _isLoading = false;
   String? _errorMessage;
+  // UPDATE Sesi 15: track apakah user sudah lihat feature tour
+  bool _hasSeenFeatureTour = false;
 
   bool get isAuthenticated => _isAuthenticated;
   bool get hasCompletedOnboarding => _hasCompletedOnboarding;
   bool get isLoading => _isLoading;
   String? get errorMessage => _errorMessage;
   UserProfile? get user => _repository.currentUser;
+  bool get hasSeenFeatureTour => _hasSeenFeatureTour;
+  bool get shouldShowFeatureTour => _isAuthenticated && !_hasSeenFeatureTour;
 
   // ====== INITIALIZATION ======
   Future<void> _bootstrap() async {
     _isAuthenticated = await _repository.isAuthenticated();
     _hasCompletedOnboarding = await _repository.hasCompletedOnboarding();
+    _hasSeenFeatureTour = await _repository.hasSeenFeatureTour();
     await _repository.restoreSession();
     notifyListeners();
   }
@@ -38,6 +43,12 @@ class AuthViewModel extends ChangeNotifier {
   Future<void> completeOnboarding() async {
     await _repository.setOnboardingCompleted();
     _hasCompletedOnboarding = true;
+    notifyListeners();
+  }
+
+  Future<void> markFeatureTourSeen() async {
+    await _repository.setFeatureTourSeen();
+    _hasSeenFeatureTour = true;
     notifyListeners();
   }
 

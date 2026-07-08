@@ -17,7 +17,8 @@ class SquadScreen extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Squad Saya'),
+        // UPDATE Sesi 15: "Squad" → "Komunitas" (label lebih familiar)
+        title: const Text('Komunitas Saya'),
         actions: [
           IconButton(
             icon: const Icon(Icons.person_add_alt_rounded),
@@ -115,14 +116,14 @@ class SquadScreen extends StatelessWidget {
           const SizedBox(height: 12),
           _DailyCheckInCard(),
           const SizedBox(height: 20),
-          const SectionHeader(title: 'Anggota Squad'),
+          const SectionHeader(title: 'Anggota Komunitas'),
           const SizedBox(height: 12),
           ...squad.members.map((m) => Padding(
                 padding: const EdgeInsets.only(bottom: 10),
                 child: _MemberTile(member: m),
               )),
           const SizedBox(height: 20),
-          const SectionHeader(title: 'Aktivitas Squad'),
+          const SectionHeader(title: 'Aktivitas Komunitas'),
           const SizedBox(height: 12),
           ..._mockActivities.map((a) => Padding(
                 padding: const EdgeInsets.only(bottom: 10),
