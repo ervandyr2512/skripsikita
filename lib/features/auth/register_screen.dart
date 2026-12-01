@@ -54,7 +54,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
     if (!_formKey.currentState!.validate()) return;
     if (!_agreedToTerms) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Kamu harus menyetujui Syarat & Ketentuan')),
+        const SnackBar(
+            content: Text('Kamu harus menyetujui Syarat & Ketentuan')),
       );
       return;
     }
@@ -146,7 +147,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 const SizedBox(height: 16),
                 Text(
                   'Langkah ${_currentStep + 1} dari 2',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12,
                     color: AppColors.textSecondary,
                     fontWeight: FontWeight.w600,
@@ -155,7 +156,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 const SizedBox(height: 4),
                 Text(
                   _currentStep == 0 ? 'Informasi akun' : 'Detail akademik',
-                  style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800),
+                  style: const TextStyle(
+                      fontSize: 22, fontWeight: FontWeight.w800),
                 ),
                 const SizedBox(height: 24),
                 Expanded(
@@ -168,7 +170,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       ? null
                       : () {
                           if (_currentStep == 0) {
-                            if (_formKey.currentState!.validate() && _validateStep0()) {
+                            if (_formKey.currentState!.validate() &&
+                                _validateStep0()) {
                               setState(() => _currentStep = 1);
                             }
                           } else {
@@ -179,7 +182,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       ? const SizedBox(
                           width: 22,
                           height: 22,
-                          child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white),
+                          child: CircularProgressIndicator(
+                              strokeWidth: 2.5, color: Colors.white),
                         )
                       : Text(_currentStep == 0 ? 'Lanjut' : 'Buat Akun'),
                 ),
@@ -202,7 +206,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
             hintText: 'Nama lengkap kamu',
             prefixIcon: Icon(Icons.person_outline, size: 20),
           ),
-          validator: (v) => (v == null || v.isEmpty) ? 'Nama wajib diisi' : null,
+          validator: (v) =>
+              (v == null || v.isEmpty) ? 'Nama wajib diisi' : null,
         ),
         const SizedBox(height: 16),
         const _FieldLabel('Email Kampus'),
@@ -244,7 +249,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
             prefixIcon: Icon(Icons.lock_outline_rounded, size: 20),
           ),
           validator: (v) {
-            if (v == null || v.isEmpty) return 'Konfirmasi password wajib diisi';
+            if (v == null || v.isEmpty)
+              return 'Konfirmasi password wajib diisi';
             if (v != _passwordController.text) return 'Password tidak sama';
             return null;
           },
@@ -271,26 +277,32 @@ class _RegisterScreenState extends State<RegisterScreen> {
         const _FieldLabel('Program Studi'),
         DropdownButtonFormField<String>(
           value: _selectedProdi,
+          isExpanded: true,
           decoration: const InputDecoration(
             prefixIcon: Icon(Icons.school_outlined, size: 20),
           ),
           items: _prodiOptions
-              .map((p) => DropdownMenuItem(value: p, child: Text(p)))
+              .map((p) => DropdownMenuItem(
+                    value: p,
+                    child: Text(p, overflow: TextOverflow.ellipsis),
+                  ))
               .toList(),
-          onChanged: (v) => setState(() => _selectedProdi = v ?? _selectedProdi),
+          onChanged: (v) =>
+              setState(() => _selectedProdi = v ?? _selectedProdi),
         ),
         const SizedBox(height: 16),
         const _FieldLabel('Semester saat ini'),
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: AppColors.surface,
             border: Border.all(color: AppColors.divider),
             borderRadius: BorderRadius.circular(14),
           ),
           child: Row(
             children: [
-              const Icon(Icons.timeline_outlined, size: 20, color: AppColors.textSecondary),
+              Icon(Icons.timeline_outlined,
+                  size: 20, color: AppColors.textSecondary),
               const SizedBox(width: 12),
               Expanded(
                 child: Slider(
@@ -303,14 +315,15 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 ),
               ),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                 decoration: BoxDecoration(
                   color: AppColors.primary.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Text(
                   '$_semester',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontWeight: FontWeight.w800,
                     color: AppColors.primary,
                   ),
@@ -329,7 +342,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
             decoration: BoxDecoration(
               color: AppColors.primary.withValues(alpha: 0.05),
-              border: Border.all(color: AppColors.primary.withValues(alpha: 0.35), width: 1.5),
+              border: Border.all(
+                  color: AppColors.primary.withValues(alpha: 0.35), width: 1.5),
               borderRadius: BorderRadius.circular(14),
             ),
             child: Row(
@@ -340,7 +354,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     color: AppColors.primary.withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(10),
                   ),
-                  child: const Icon(Icons.calendar_today_rounded,
+                  child: Icon(Icons.calendar_today_rounded,
                       size: 20, color: AppColors.primary),
                 ),
                 const SizedBox(width: 12),
@@ -348,7 +362,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
+                      Text(
                         'Ketuk untuk pilih tanggal',
                         style: TextStyle(
                           fontSize: 11,
@@ -358,13 +372,16 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        DateFormat('EEEE, d MMMM yyyy', 'id_ID').format(_targetDefenseDate),
-                        style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
+                        DateFormat('EEEE, d MMMM yyyy', 'id_ID')
+                            .format(_targetDefenseDate),
+                        style: const TextStyle(
+                            fontWeight: FontWeight.w700, fontSize: 14),
                       ),
                     ],
                   ),
                 ),
-                const Icon(Icons.edit_calendar_rounded, color: AppColors.primary, size: 22),
+                Icon(Icons.edit_calendar_rounded,
+                    color: AppColors.primary, size: 22),
               ],
             ),
           ),
@@ -393,7 +410,8 @@ class _FieldLabel extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
-      child: Text(text, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
+      child: Text(text,
+          style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
     );
   }
 }

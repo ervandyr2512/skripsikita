@@ -193,7 +193,8 @@ void main() {
       expect(progress, equals(0.5));
     });
 
-    test('overallProgress 0 ketika tidak ada milestone (avoid div by zero)', () {
+    test('overallProgress 0 ketika tidak ada milestone (avoid div by zero)',
+        () {
       // ARRANGE
       final repo = MilestoneRepository();
       for (final m in [...repo.getAll()]) {
@@ -216,7 +217,8 @@ void main() {
       final progress = vm.chapterProgress;
 
       // ASSERT
-      expect(progress.keys, containsAll(['BAB 1', 'BAB 2', 'BAB 3', 'BAB 4', 'BAB 5']));
+      expect(progress.keys,
+          containsAll(['BAB 1', 'BAB 2', 'BAB 3', 'BAB 4', 'BAB 5']));
     });
 
     test('chapterProgress per BAB berada di rentang 0-1', () {
@@ -243,7 +245,8 @@ void main() {
   });
 }
 
-Milestone _buildMilestone(String id, {MilestoneStatus status = MilestoneStatus.todo}) {
+Milestone _buildMilestone(String id,
+    {MilestoneStatus status = MilestoneStatus.todo}) {
   return Milestone(
     id: id,
     title: 'Test $id',

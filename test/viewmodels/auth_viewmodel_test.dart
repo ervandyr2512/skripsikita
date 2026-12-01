@@ -46,7 +46,8 @@ void main() {
       expect(vm.shouldShowFeatureTour, isTrue);
     });
 
-    test('markFeatureTourSeen() persist flag & shouldShow jadi false', () async {
+    test('markFeatureTourSeen() persist flag & shouldShow jadi false',
+        () async {
       // ARRANGE
       final vm = AuthViewModel(AuthRepository());
       await Future.delayed(const Duration(milliseconds: 50));

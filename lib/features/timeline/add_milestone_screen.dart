@@ -84,16 +84,19 @@ class _AddMilestoneScreenState extends State<AddMilestoneScreen> {
                 decoration: BoxDecoration(
                   color: AppColors.primary.withValues(alpha: 0.06),
                   borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: AppColors.primary.withValues(alpha: 0.2)),
+                  border: Border.all(
+                      color: AppColors.primary.withValues(alpha: 0.2)),
                 ),
-                child: const Row(
+                child: Row(
                   children: [
-                    Icon(Icons.lightbulb_outline_rounded, color: AppColors.primary, size: 20),
+                    Icon(Icons.lightbulb_outline_rounded,
+                        color: AppColors.primary, size: 20),
                     SizedBox(width: 12),
                     Expanded(
                       child: Text(
                         'Tip: pecah pekerjaan besar menjadi milestone yang bisa selesai dalam 1-7 hari.',
-                        style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                        style: TextStyle(
+                            fontSize: 12, color: AppColors.textSecondary),
                       ),
                     ),
                   ],
@@ -109,7 +112,8 @@ class _AddMilestoneScreenState extends State<AddMilestoneScreen> {
                 ),
                 validator: (v) {
                   if (v == null || v.trim().isEmpty) return 'Judul wajib diisi';
-                  if (v.length < 5) return 'Judul terlalu pendek (min. 5 karakter)';
+                  if (v.length < 5)
+                    return 'Judul terlalu pendek (min. 5 karakter)';
                   return null;
                 },
               ),
@@ -142,12 +146,22 @@ class _AddMilestoneScreenState extends State<AddMilestoneScreen> {
                   alignLabelWithHint: true,
                 ),
                 validator: (v) {
-                  if (v == null || v.trim().isEmpty) return 'Deskripsi wajib diisi';
+                  if (v == null || v.trim().isEmpty)
+                    return 'Deskripsi wajib diisi';
                   return null;
                 },
               ),
               const SizedBox(height: 16),
               const _Label('Tenggat'),
+              // Temuan UT #9: "Tenggat" sempat dikira jadwal bertemu dosen.
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Text(
+                  'Batas waktu milestone ini selesai, bukan jadwal bimbingan.',
+                  style:
+                      TextStyle(fontSize: 11.5, color: AppColors.textSecondary),
+                ),
+              ),
               // UPDATE Sesi 15: Perbaiki affordance date picker.
               // Sebelumnya, 3 dari 5 partisipan bingung apakah field ini
               // clickable atau harus diketik. Solusi: styling menyerupai
@@ -156,10 +170,13 @@ class _AddMilestoneScreenState extends State<AddMilestoneScreen> {
                 onTap: _pickDate,
                 borderRadius: BorderRadius.circular(14),
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                   decoration: BoxDecoration(
                     color: AppColors.primary.withValues(alpha: 0.05),
-                    border: Border.all(color: AppColors.primary.withValues(alpha: 0.35), width: 1.5),
+                    border: Border.all(
+                        color: AppColors.primary.withValues(alpha: 0.35),
+                        width: 1.5),
                     borderRadius: BorderRadius.circular(14),
                   ),
                   child: Row(
@@ -170,7 +187,7 @@ class _AddMilestoneScreenState extends State<AddMilestoneScreen> {
                           color: AppColors.primary.withValues(alpha: 0.12),
                           borderRadius: BorderRadius.circular(10),
                         ),
-                        child: const Icon(Icons.calendar_today_rounded,
+                        child: Icon(Icons.calendar_today_rounded,
                             size: 20, color: AppColors.primary),
                       ),
                       const SizedBox(width: 12),
@@ -178,7 +195,7 @@ class _AddMilestoneScreenState extends State<AddMilestoneScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Text(
+                            Text(
                               'Ketuk untuk pilih tanggal',
                               style: TextStyle(
                                 fontSize: 11,
@@ -188,7 +205,8 @@ class _AddMilestoneScreenState extends State<AddMilestoneScreen> {
                             ),
                             const SizedBox(height: 2),
                             Text(
-                              DateFormat('EEEE, d MMMM yyyy', 'id_ID').format(_dueDate),
+                              DateFormat('EEEE, d MMMM yyyy', 'id_ID')
+                                  .format(_dueDate),
                               style: const TextStyle(
                                 fontWeight: FontWeight.w700,
                                 fontSize: 14,
@@ -197,7 +215,8 @@ class _AddMilestoneScreenState extends State<AddMilestoneScreen> {
                           ],
                         ),
                       ),
-                      const Icon(Icons.edit_calendar_rounded, color: AppColors.primary, size: 22),
+                      Icon(Icons.edit_calendar_rounded,
+                          color: AppColors.primary, size: 22),
                     ],
                   ),
                 ),
@@ -206,16 +225,21 @@ class _AddMilestoneScreenState extends State<AddMilestoneScreen> {
               const _Label('Prioritas'),
               SegmentedButton<int>(
                 segments: const [
-                  ButtonSegment(value: 1, label: Text('Tinggi'), icon: Icon(Icons.flag, size: 16)),
+                  ButtonSegment(
+                      value: 1,
+                      label: Text('Tinggi'),
+                      icon: Icon(Icons.flag, size: 16)),
                   ButtonSegment(value: 2, label: Text('Sedang')),
                   ButtonSegment(value: 3, label: Text('Rendah')),
                 ],
                 selected: {_priority},
-                onSelectionChanged: (set) => setState(() => _priority = set.first),
+                onSelectionChanged: (set) =>
+                    setState(() => _priority = set.first),
                 style: SegmentedButton.styleFrom(
                   selectedBackgroundColor: AppColors.primary,
                   selectedForegroundColor: Colors.white,
-                  textStyle: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+                  textStyle: const TextStyle(
+                      fontSize: 12, fontWeight: FontWeight.w700),
                 ),
               ),
               const SizedBox(height: 32),
@@ -240,7 +264,8 @@ class _Label extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
-      child: Text(text, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
+      child: Text(text,
+          style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
     );
   }
 }

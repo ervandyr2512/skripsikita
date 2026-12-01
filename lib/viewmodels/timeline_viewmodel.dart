@@ -66,7 +66,8 @@ class TimelineViewModel extends ChangeNotifier {
       if (items.isEmpty) {
         result[ch] = 0;
       } else {
-        final done = items.where((m) => m.status == MilestoneStatus.done).length;
+        final done =
+            items.where((m) => m.status == MilestoneStatus.done).length;
         result[ch] = done / items.length;
       }
     }

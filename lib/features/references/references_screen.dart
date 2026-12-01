@@ -34,7 +34,8 @@ class _ReferencesScreenState extends State<ReferencesScreen> {
       WidgetsBinding.instance.addPostFrameCallback((_) => vm.setQuery(_query));
     }
     if (_filterTag != vm.filterTag) {
-      WidgetsBinding.instance.addPostFrameCallback((_) => vm.setFilterTag(_filterTag));
+      WidgetsBinding.instance
+          .addPostFrameCallback((_) => vm.setFilterTag(_filterTag));
     }
     final tags = vm.availableTags;
     final filtered = vm.filteredReferences;
@@ -44,7 +45,8 @@ class _ReferencesScreenState extends State<ReferencesScreen> {
         title: const Text('Reference Vault'),
         actions: [
           IconButton(
-            icon: const Icon(Icons.upload_file_rounded),
+            tooltip: 'Tambah referensi',
+            icon: const Icon(Icons.library_add_outlined),
             onPressed: () => context.push('/add-reference'),
           ),
         ],
@@ -102,18 +104,23 @@ class _ReferencesScreenState extends State<ReferencesScreen> {
             child: filtered.isEmpty
                 ? EmptyState(
                     icon: Icons.menu_book_rounded,
-                    title: _query.isEmpty ? 'Belum ada referensi' : 'Tidak ditemukan',
+                    title: _query.isEmpty
+                        ? 'Belum ada referensi'
+                        : 'Tidak ditemukan',
                     subtitle: _query.isEmpty
-                        ? 'Unggah jurnal PDF pertamamu untuk memulai pustaka pribadi.'
-                        : 'Coba kata kunci lain atau ubah filter.',
-                    actionLabel: _query.isEmpty ? 'Unggah Referensi' : null,
-                    onAction: _query.isEmpty ? () => context.push('/add-reference') : null,
+                        ? 'Tempel link/DOI atau unggah PDF untuk memulai pustaka pribadi.'
+                        : 'Belum ada di pustakamu. Tambahkan dari link/DOI atau PDF.',
+                    // Temuan UT #8: responden mencari dulu sebelum menambah,
+                    // jadi ajakan menambah tetap muncul saat pencarian kosong.
+                    actionLabel: 'Tambah Referensi',
+                    onAction: () => context.push('/add-reference'),
                   )
                 : ListView.separated(
                     padding: const EdgeInsets.fromLTRB(20, 0, 20, 100),
                     itemCount: filtered.length,
                     separatorBuilder: (_, __) => const SizedBox(height: 12),
-                    itemBuilder: (context, i) => _ReferenceCard(reference: filtered[i]),
+                    itemBuilder: (context, i) =>
+                        _ReferenceCard(reference: filtered[i]),
                   ),
           ),
         ],
@@ -121,8 +128,9 @@ class _ReferencesScreenState extends State<ReferencesScreen> {
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => context.push('/add-reference'),
         backgroundColor: AppColors.primary,
-        icon: const Icon(Icons.upload_file_rounded, color: Colors.white),
-        label: const Text('Unggah', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
+        icon: const Icon(Icons.add_rounded, color: Colors.white),
+        label: const Text('Tambah',
+            style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
       ),
     );
   }
@@ -147,11 +155,19 @@ class _ReferenceCard extends StatelessWidget {
                 width: 50,
                 height: 64,
                 decoration: BoxDecoration(
-                  gradient: AppColors.warningGradient,
+                  gradient: reference.hasFile
+                      ? AppColors.warningGradient
+                      : AppColors.infoGradient,
                   borderRadius: BorderRadius.circular(8),
                 ),
-                child: const Center(
-                  child: Icon(Icons.picture_as_pdf_rounded, color: Colors.white, size: 24),
+                child: Center(
+                  child: Icon(
+                    reference.hasFile
+                        ? Icons.picture_as_pdf_rounded
+                        : Icons.link_rounded,
+                    color: Colors.white,
+                    size: 24,
+                  ),
                 ),
               ),
               const SizedBox(width: 14),
@@ -162,14 +178,15 @@ class _ReferenceCard extends StatelessWidget {
                     Row(
                       children: [
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 8, vertical: 3),
                           decoration: BoxDecoration(
                             color: AppColors.primary.withValues(alpha: 0.1),
                             borderRadius: BorderRadius.circular(6),
                           ),
                           child: Text(
                             reference.tag,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 10,
                               fontWeight: FontWeight.w700,
                               color: AppColors.primary,
@@ -179,7 +196,7 @@ class _ReferenceCard extends StatelessWidget {
                         const Spacer(),
                         Text(
                           '${reference.year}',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 11,
                             color: AppColors.textHint,
                             fontWeight: FontWeight.w600,
@@ -201,7 +218,7 @@ class _ReferenceCard extends StatelessWidget {
                     const SizedBox(height: 4),
                     Text(
                       reference.authors,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 11,
                         color: AppColors.textSecondary,
                         fontStyle: FontStyle.italic,
@@ -214,8 +231,12 @@ class _ReferenceCard extends StatelessWidget {
               ),
               IconButton(
                 icon: Icon(
-                  reference.starred ? Icons.star_rounded : Icons.star_outline_rounded,
-                  color: reference.starred ? AppColors.warning : AppColors.textHint,
+                  reference.starred
+                      ? Icons.star_rounded
+                      : Icons.star_outline_rounded,
+                  color: reference.starred
+                      ? AppColors.warning
+                      : AppColors.textHint,
                 ),
                 onPressed: () =>
                     context.read<ReferenceViewModel>().toggleStar(reference.id),
@@ -239,8 +260,8 @@ class _ReferenceCard extends StatelessWidget {
           minChildSize: 0.4,
           expand: false,
           builder: (ctx, scroll) => Container(
-            decoration: const BoxDecoration(
-              color: Colors.white,
+            decoration: BoxDecoration(
+              color: AppColors.surface,
               borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
             ),
             child: ListView(
@@ -261,14 +282,15 @@ class _ReferenceCard extends StatelessWidget {
                 Row(
                   children: [
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 10, vertical: 4),
                       decoration: BoxDecoration(
                         color: AppColors.primary.withValues(alpha: 0.1),
                         borderRadius: BorderRadius.circular(6),
                       ),
                       child: Text(
                         reference.tag,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.w800,
                           color: AppColors.primary,
@@ -278,7 +300,7 @@ class _ReferenceCard extends StatelessWidget {
                     const Spacer(),
                     Text(
                       '${reference.year}',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 13,
                         color: AppColors.textSecondary,
                         fontWeight: FontWeight.w600,
@@ -288,49 +310,91 @@ class _ReferenceCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 12),
                 Text(reference.title,
-                    style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, height: 1.3)),
+                    style: const TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w800,
+                        height: 1.3)),
                 const SizedBox(height: 6),
                 Text(
                   reference.authors,
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: AppColors.textSecondary,
                     fontStyle: FontStyle.italic,
                     fontSize: 13,
                   ),
                 ),
                 const SizedBox(height: 20),
-                _section('Ringkasan', reference.summary),
-                const SizedBox(height: 16),
-                _section('Sitasi APA', reference.apaCitation, copyable: true, context: context),
-                const SizedBox(height: 16),
-                _section('File', reference.fileName),
+                if (reference.summary.isNotEmpty) ...[
+                  _section('Ringkasan', reference.summary),
+                  const SizedBox(height: 16),
+                ],
+                if (reference.journal != null) ...[
+                  _section(
+                    'Sumber',
+                    [
+                      reference.journal!,
+                      if (reference.volume != null)
+                        'Vol. ${reference.volume}${reference.issue != null ? '(${reference.issue})' : ''}',
+                      if (reference.pages != null) 'hlm. ${reference.pages}',
+                      if (reference.doi != null) 'DOI ${reference.doi}',
+                    ].join(' · '),
+                  ),
+                  const SizedBox(height: 16),
+                ],
+                _section('Sitasi APA', reference.apaCitation,
+                    copyable: true, context: context),
+                if (reference.hasFile) ...[
+                  const SizedBox(height: 16),
+                  _section('File', reference.fileName),
+                ],
                 const SizedBox(height: 24),
                 Row(
                   children: [
                     Expanded(
                       child: OutlinedButton.icon(
                         onPressed: () {
-                          context.read<ReferenceViewModel>().deleteReference(reference.id);
+                          context
+                              .read<ReferenceViewModel>()
+                              .deleteReference(reference.id);
                           Navigator.pop(ctx);
                           ScaffoldMessenger.of(context).showSnackBar(
                             const SnackBar(content: Text('Referensi dihapus')),
                           );
                         },
-                        icon: const Icon(Icons.delete_outline_rounded, size: 18),
+                        icon:
+                            const Icon(Icons.delete_outline_rounded, size: 18),
                         label: const Text('Hapus'),
-                        style: OutlinedButton.styleFrom(foregroundColor: AppColors.danger),
+                        style: OutlinedButton.styleFrom(
+                            foregroundColor: AppColors.danger),
                       ),
                     ),
                     const SizedBox(width: 12),
                     Expanded(
                       child: ElevatedButton.icon(
                         onPressed: () {
+                          final link = reference.doi != null
+                              ? 'https://doi.org/${reference.doi}'
+                              : reference.url;
+                          if (!reference.hasFile && link != null) {
+                            Clipboard.setData(ClipboardData(text: link));
+                          }
                           ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(content: Text('Membuka PDF... (demo)')),
+                            SnackBar(
+                              content: Text(reference.hasFile || link == null
+                                  ? 'Membuka PDF... (demo)'
+                                  : 'Link artikel disalin 🔗'),
+                            ),
                           );
                         },
-                        icon: const Icon(Icons.open_in_new_rounded, size: 18, color: Colors.white),
-                        label: const Text('Buka PDF'),
+                        icon: Icon(
+                          reference.hasFile
+                              ? Icons.open_in_new_rounded
+                              : Icons.link_rounded,
+                          size: 18,
+                          color: Colors.white,
+                        ),
+                        label:
+                            Text(reference.hasFile ? 'Buka PDF' : 'Salin Link'),
                       ),
                     ),
                   ],
@@ -343,7 +407,8 @@ class _ReferenceCard extends StatelessWidget {
     );
   }
 
-  Widget _section(String title, String content, {bool copyable = false, BuildContext? context}) {
+  Widget _section(String title, String content,
+      {bool copyable = false, BuildContext? context}) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(14),
@@ -357,7 +422,7 @@ class _ReferenceCard extends StatelessWidget {
           Row(
             children: [
               Text(title,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w800,
                     color: AppColors.textSecondary,

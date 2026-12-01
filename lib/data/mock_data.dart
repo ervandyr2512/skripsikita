@@ -8,7 +8,7 @@ class MockData {
     final now = DateTime.now();
     return [
       Milestone(
-        id: _uuid.v4(),
+        id: 'ms-1',
         title: 'Selesaikan revisi BAB 1',
         chapter: 'BAB 1',
         description:
@@ -18,7 +18,7 @@ class MockData {
         priority: 1,
       ),
       Milestone(
-        id: _uuid.v4(),
+        id: 'ms-2',
         title: 'Tinjauan pustaka teori X',
         chapter: 'BAB 2',
         description:
@@ -28,7 +28,7 @@ class MockData {
         priority: 1,
       ),
       Milestone(
-        id: _uuid.v4(),
+        id: 'ms-3',
         title: 'Draft kerangka teori',
         chapter: 'BAB 2',
         description:
@@ -38,7 +38,7 @@ class MockData {
         priority: 2,
       ),
       Milestone(
-        id: _uuid.v4(),
+        id: 'ms-4',
         title: 'Konsultasi metodologi penelitian',
         chapter: 'BAB 3',
         description:
@@ -48,7 +48,7 @@ class MockData {
         priority: 1,
       ),
       Milestone(
-        id: _uuid.v4(),
+        id: 'ms-5',
         title: 'Susun instrumen kuesioner',
         chapter: 'BAB 3',
         description:
@@ -58,16 +58,17 @@ class MockData {
         priority: 2,
       ),
       Milestone(
-        id: _uuid.v4(),
+        id: 'ms-6',
         title: 'Pilot test instrumen',
         chapter: 'BAB 3',
-        description: 'Uji coba instrumen ke 30 responden untuk validitas & reliabilitas.',
+        description:
+            'Uji coba instrumen ke 30 responden untuk validitas & reliabilitas.',
         dueDate: now.add(const Duration(days: 35)),
         status: MilestoneStatus.todo,
         priority: 3,
       ),
       Milestone(
-        id: _uuid.v4(),
+        id: 'ms-7',
         title: 'Pengumpulan data lapangan',
         chapter: 'BAB 4',
         description: 'Sebarkan kuesioner ke target 200 responden.',
@@ -76,16 +77,17 @@ class MockData {
         priority: 2,
       ),
       Milestone(
-        id: _uuid.v4(),
+        id: 'ms-8',
         title: 'Analisis data SPSS',
         chapter: 'BAB 4',
-        description: 'Olah data dengan SPSS: uji validitas, reliabilitas, regresi.',
+        description:
+            'Olah data dengan SPSS: uji validitas, reliabilitas, regresi.',
         dueDate: now.add(const Duration(days: 70)),
         status: MilestoneStatus.todo,
         priority: 1,
       ),
       Milestone(
-        id: _uuid.v4(),
+        id: 'ms-9',
         title: 'Draft pembahasan & kesimpulan',
         chapter: 'BAB 5',
         description: 'Sintesis hasil dengan teori, buat kesimpulan dan saran.',
@@ -94,7 +96,7 @@ class MockData {
         priority: 2,
       ),
       Milestone(
-        id: _uuid.v4(),
+        id: 'ms-10',
         title: 'Sidang skripsi',
         chapter: 'BAB 5',
         description: 'Final defense! Persiapkan PPT dan latihan presentasi.',
@@ -107,6 +109,7 @@ class MockData {
 
   static List<Consultation> consultations() {
     final now = DateTime.now();
+    final yesterday = DateTime(now.year, now.month, now.day - 1, 13);
     return [
       Consultation(
         id: _uuid.v4(),
@@ -118,6 +121,17 @@ class MockData {
         notes:
             'Dosen menyarankan untuk memperdalam latar belakang dengan data terbaru. Tinjauan pustaka harus min. 10 jurnal Q2.',
         completed: true,
+        milestoneId: 'ms-1',
+      ),
+      // Sesi kemarin yang belum dicatat hasilnya (rekomendasi UT #3).
+      Consultation(
+        id: _uuid.v4(),
+        scheduledAt: yesterday,
+        durationMinutes: 30,
+        agenda: '1. Review daftar 10 jurnal\n2. Gap penelitian di BAB 2',
+        supervisorName: 'Dr. Andi Wijaya, M.Cs.',
+        completed: false,
+        milestoneId: 'ms-2',
       ),
       Consultation(
         id: _uuid.v4(),
@@ -127,6 +141,7 @@ class MockData {
             '1. Progres tinjauan pustaka\n2. Konfirmasi kerangka teori\n3. Diskusi metodologi awal',
         supervisorName: 'Dr. Andi Wijaya, M.Cs.',
         completed: false,
+        milestoneId: 'ms-3',
       ),
       Consultation(
         id: _uuid.v4(),
@@ -135,6 +150,7 @@ class MockData {
         agenda: '1. Review draft BAB 2\n2. Diskusi instrumen penelitian',
         supervisorName: 'Dr. Andi Wijaya, M.Cs.',
         completed: false,
+        milestoneId: 'ms-4',
       ),
     ];
   }
@@ -166,8 +182,7 @@ class MockData {
       ),
       ReferenceItem(
         id: _uuid.v4(),
-        title:
-            'Consumer Behavior Theory in the Age of Digital Disruption',
+        title: 'Consumer Behavior Theory in the Age of Digital Disruption',
         authors: 'Kotler, P., & Keller, K.',
         year: 2024,
         tag: 'BAB 2',
@@ -178,8 +193,7 @@ class MockData {
       ),
       ReferenceItem(
         id: _uuid.v4(),
-        title:
-            'Quantitative Research Methods for Marketing Students',
+        title: 'Quantitative Research Methods for Marketing Students',
         authors: 'Hair, J., et al.',
         year: 2023,
         tag: 'BAB 3',
@@ -189,8 +203,7 @@ class MockData {
       ),
       ReferenceItem(
         id: _uuid.v4(),
-        title:
-            'TAM Model Application in Indonesian Mobile Banking',
+        title: 'TAM Model Application in Indonesian Mobile Banking',
         authors: 'Pramudita, S.',
         year: 2022,
         tag: 'Metodologi',
@@ -204,16 +217,71 @@ class MockData {
   static Squad currentSquad() {
     return const Squad(
       name: 'Squad Senja',
-      description: 'Squad mahasiswa Manajemen target sidang Q3 2026.',
+      description:
+          'Teman satu dosen pembimbing. Saling berbagi rencana harian supaya tetap konsisten sampai sidang.',
+      supervisor: 'Dr. Andi Wijaya, M.Cs.',
+      inviteCode: 'SENJA-2027',
       defenseWindow: 16,
       members: [
-        SquadMember(name: 'Rina P.', prodi: 'Manajemen', avatar: 'R', checkedInToday: true),
-        SquadMember(name: 'Dimas A.', prodi: 'Manajemen', avatar: 'D', checkedInToday: true),
-        SquadMember(name: 'Sari W.', prodi: 'Akuntansi', avatar: 'S', checkedInToday: false),
-        SquadMember(name: 'Bayu R.', prodi: 'Manajemen', avatar: 'B', checkedInToday: true),
-        SquadMember(name: 'Naya M.', prodi: 'Bisnis', avatar: 'N', checkedInToday: false),
+        SquadMember(
+            name: 'Rina P.',
+            prodi: 'Manajemen',
+            avatar: 'R',
+            currentChapter: 'BAB 2'),
+        SquadMember(
+            name: 'Dimas A.',
+            prodi: 'Manajemen',
+            avatar: 'D',
+            currentChapter: 'BAB 3',
+            checkedInToday: true),
+        SquadMember(
+            name: 'Sari W.',
+            prodi: 'Manajemen',
+            avatar: 'S',
+            currentChapter: 'BAB 2'),
+        SquadMember(
+            name: 'Bayu R.',
+            prodi: 'Manajemen',
+            avatar: 'B',
+            currentChapter: 'BAB 4',
+            checkedInToday: true),
+        SquadMember(
+            name: 'Naya M.',
+            prodi: 'Manajemen',
+            avatar: 'N',
+            currentChapter: 'BAB 2'),
       ],
     );
+  }
+
+  static List<SquadActivity> squadActivities() {
+    final now = DateTime.now();
+    return [
+      SquadActivity(
+          name: 'Dimas A.',
+          avatar: 'D',
+          colorValue: 0xFF06B6D4,
+          action: 'menyelesaikan milestone "Revisi BAB 1" 🎉',
+          at: now.subtract(const Duration(minutes: 10))),
+      SquadActivity(
+          name: 'Sari W.',
+          avatar: 'S',
+          colorValue: 0xFFFB7185,
+          action: 'menambahkan 3 referensi baru ke vault',
+          at: now.subtract(const Duration(hours: 1))),
+      SquadActivity(
+          name: 'Bayu R.',
+          avatar: 'B',
+          colorValue: 0xFFF59E0B,
+          action: 'berbagi rencana: "Selesaikan tabel hasil uji regresi"',
+          at: now.subtract(const Duration(hours: 3))),
+      SquadActivity(
+          name: 'Naya M.',
+          avatar: 'N',
+          colorValue: 0xFF10B981,
+          action: 'berbagi rencana: "Tulis BAB 2 sub-bab 2.1"',
+          at: now.subtract(const Duration(days: 1))),
+    ];
   }
 
   static List<MoodLog> moodHistory() {
@@ -233,7 +301,8 @@ class MockData {
     return List.generate(
       moods.length,
       (i) => MoodLog(
-        loggedAt: now.subtract(Duration(days: moods.length - 1 - i)),
+        // Riwayat berakhir kemarin, jadi kartu Beranda mengajak check-in hari ini.
+        loggedAt: now.subtract(Duration(days: moods.length - i)),
         mood: moods[i],
       ),
     );

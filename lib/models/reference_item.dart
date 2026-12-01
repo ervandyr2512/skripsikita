@@ -11,6 +11,14 @@ class ReferenceItem {
   String summary;
   bool starred;
 
+  // Terisi otomatis saat referensi ditambahkan lewat link/DOI.
+  String? journal;
+  String? volume;
+  String? issue;
+  String? pages;
+  String? doi;
+  String? url;
+
   ReferenceItem({
     required this.id,
     required this.title,
@@ -20,8 +28,33 @@ class ReferenceItem {
     required this.fileName,
     required this.summary,
     this.starred = false,
+    this.journal,
+    this.volume,
+    this.issue,
+    this.pages,
+    this.doi,
+    this.url,
   });
 
-  String get apaCitation =>
-      '$authors ($year). $title. Jurnal Akademik Indonesia.';
+  bool get hasFile => fileName.isNotEmpty;
+
+  /// Sitasi APA 7: Penulis (Tahun). Judul. Jurnal, Volume(Isu), halaman. DOI
+  String get apaCitation {
+    if (journal == null || journal!.isEmpty) {
+      return '$authors ($year). $title. Jurnal Akademik Indonesia.';
+    }
+    final b = StringBuffer('$authors ($year). $title. $journal');
+    if (volume != null && volume!.isNotEmpty) {
+      b.write(', $volume');
+      if (issue != null && issue!.isNotEmpty) b.write('($issue)');
+    }
+    if (pages != null && pages!.isNotEmpty) b.write(', $pages');
+    b.write('.');
+    if (doi != null && doi!.isNotEmpty) {
+      b.write(' https://doi.org/$doi');
+    } else if (url != null && url!.isNotEmpty) {
+      b.write(' $url');
+    }
+    return b.toString();
+  }
 }

@@ -14,7 +14,8 @@ class LoginScreen extends StatefulWidget {
 
 class _LoginScreenState extends State<LoginScreen> {
   final _formKey = GlobalKey<FormState>();
-  final _emailController = TextEditingController(text: 'rina.pratiwi@student.uc.ac.id');
+  final _emailController =
+      TextEditingController(text: 'rina.pratiwi@student.uc.ac.id');
   final _passwordController = TextEditingController(text: 'password123');
   bool _obscurePassword = true;
   bool _isLoading = false;
@@ -66,21 +67,25 @@ class _LoginScreenState extends State<LoginScreen> {
                     gradient: AppColors.primaryGradient,
                     borderRadius: BorderRadius.circular(20),
                   ),
-                  child: const Icon(Icons.school_rounded, color: Colors.white, size: 32),
+                  child: const Icon(Icons.school_rounded,
+                      color: Colors.white, size: 32),
                 ),
                 const SizedBox(height: 24),
                 const Text(
                   'Selamat datang kembali 👋',
-                  style: TextStyle(fontSize: 28, fontWeight: FontWeight.w800, height: 1.2),
+                  style: TextStyle(
+                      fontSize: 28, fontWeight: FontWeight.w800, height: 1.2),
                 ),
                 const SizedBox(height: 8),
-                const Text(
+                Text(
                   'Masuk untuk melanjutkan perjalanan skripsimu.',
-                  style: TextStyle(fontSize: 14, color: AppColors.textSecondary),
+                  style:
+                      TextStyle(fontSize: 14, color: AppColors.textSecondary),
                 ),
                 const SizedBox(height: 36),
                 const Text('Email kampus',
-                    style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
+                    style:
+                        TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
                 const SizedBox(height: 8),
                 TextFormField(
                   controller: _emailController,
@@ -97,20 +102,25 @@ class _LoginScreenState extends State<LoginScreen> {
                 ),
                 const SizedBox(height: 16),
                 const Text('Password',
-                    style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
+                    style:
+                        TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
                 const SizedBox(height: 8),
                 TextFormField(
                   controller: _passwordController,
                   obscureText: _obscurePassword,
                   decoration: InputDecoration(
                     hintText: '••••••••',
-                    prefixIcon: const Icon(Icons.lock_outline_rounded, size: 20),
+                    prefixIcon:
+                        const Icon(Icons.lock_outline_rounded, size: 20),
                     suffixIcon: IconButton(
                       icon: Icon(
-                        _obscurePassword ? Icons.visibility_off_rounded : Icons.visibility_rounded,
+                        _obscurePassword
+                            ? Icons.visibility_off_rounded
+                            : Icons.visibility_rounded,
                         size: 20,
                       ),
-                      onPressed: () => setState(() => _obscurePassword = !_obscurePassword),
+                      onPressed: () =>
+                          setState(() => _obscurePassword = !_obscurePassword),
                     ),
                   ),
                   validator: (v) {
@@ -125,7 +135,9 @@ class _LoginScreenState extends State<LoginScreen> {
                   child: TextButton(
                     onPressed: () {
                       ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('Reset password belum tersedia di demo')),
+                        const SnackBar(
+                            content:
+                                Text('Reset password belum tersedia di demo')),
                       );
                     },
                     child: const Text('Lupa password?'),
@@ -138,7 +150,8 @@ class _LoginScreenState extends State<LoginScreen> {
                       ? const SizedBox(
                           width: 22,
                           height: 22,
-                          child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white),
+                          child: CircularProgressIndicator(
+                              strokeWidth: 2.5, color: Colors.white),
                         )
                       : const Text('Masuk'),
                 ),
@@ -149,7 +162,8 @@ class _LoginScreenState extends State<LoginScreen> {
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 12),
                       child: Text('atau',
-                          style: TextStyle(fontSize: 12, color: AppColors.textHint)),
+                          style: TextStyle(
+                              fontSize: 12, color: AppColors.textHint)),
                     ),
                     Expanded(child: Divider(color: AppColors.divider)),
                   ],
@@ -158,7 +172,9 @@ class _LoginScreenState extends State<LoginScreen> {
                 OutlinedButton.icon(
                   onPressed: () {
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Google Sign-In akan tersedia di rilis berikutnya')),
+                      const SnackBar(
+                          content: Text(
+                              'Google Sign-In akan tersedia di rilis berikutnya')),
                     );
                   },
                   icon: Container(
@@ -189,11 +205,11 @@ class _LoginScreenState extends State<LoginScreen> {
                   child: Wrap(
                     crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
-                      const Text('Belum punya akun? ',
+                      Text('Belum punya akun? ',
                           style: TextStyle(color: AppColors.textSecondary)),
                       GestureDetector(
                         onTap: () => context.push('/register'),
-                        child: const Text(
+                        child: Text(
                           'Daftar sekarang',
                           style: TextStyle(
                             color: AppColors.primary,

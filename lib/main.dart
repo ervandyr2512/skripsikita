@@ -8,6 +8,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:provider/provider.dart';
 
@@ -33,11 +34,15 @@ void main() async {
     DeviceOrientation.portraitDown,
   ]);
 
-  runApp(const SkripsiKitaApp());
+  // Mode tampilan dibaca lebih dulu agar tidak berkedip terang -> gelap.
+  final themeVm = await ThemeViewModel.load();
+
+  runApp(SkripsiKitaApp(themeViewModel: themeVm));
 }
 
 class SkripsiKitaApp extends StatelessWidget {
-  const SkripsiKitaApp({super.key});
+  final ThemeViewModel themeViewModel;
+  const SkripsiKitaApp({super.key, required this.themeViewModel});
 
   @override
   Widget build(BuildContext context) {
@@ -54,6 +59,7 @@ class SkripsiKitaApp extends StatelessWidget {
         Provider(create: (_) => ChatRepository()),
 
         // ===== VIEWMODELS =====
+        ChangeNotifierProvider.value(value: themeViewModel),
         // ViewModels mendapat Repository dari Provider di atas (via ctx.read).
         ChangeNotifierProvider(
           create: (ctx) => AuthViewModel(ctx.read<AuthRepository>()),
@@ -77,17 +83,30 @@ class SkripsiKitaApp extends StatelessWidget {
         ChangeNotifierProvider(
           create: (ctx) => SkripsiBotViewModel(ctx.read<ChatRepository>()),
         ),
+
+        // ===== ROUTER =====
+        // Dibuat sekali saja. Auth guard tetap jalan lewat refreshListenable,
+        // jadi perubahan profil tidak membuat aplikasi kembali ke Beranda.
+        Provider<GoRouter>(
+          create: (ctx) => AppRouter.router(ctx.read<AuthViewModel>()),
+        ),
       ],
-      child: Builder(
-        builder: (context) {
-          // Router butuh AuthViewModel untuk auth guards.
-          final authVm = context.watch<AuthViewModel>();
-          final router = AppRouter.router(authVm);
+      child: Consumer<ThemeViewModel>(
+        builder: (context, themeVm, _) {
+          final router = context.read<GoRouter>();
+          final dark = themeVm.isDark;
           return MaterialApp.router(
             title: 'SkripsiKita',
             debugShowCheckedModeBanner: false,
             theme: AppTheme.light,
+            darkTheme: AppTheme.dark,
+            themeMode: dark ? ThemeMode.dark : ThemeMode.light,
             routerConfig: router,
+            builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
+              value:
+                  dark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
+              child: child!,
+            ),
             localizationsDelegates: const [
               GlobalMaterialLocalizations.delegate,
               GlobalWidgetsLocalizations.delegate,

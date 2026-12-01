@@ -109,11 +109,18 @@ class AuthViewModel extends ChangeNotifier {
   Future<void> logout() async {
     await _repository.logout();
     _isAuthenticated = false;
+    _hasCompletedOnboarding = false;
+    _hasSeenFeatureTour = false;
     notifyListeners();
   }
 
-  void updateProfile({String? name, String? supervisor}) {
-    _repository.updateProfile(name: name, supervisor: supervisor);
+  void updateProfile(
+      {String? name, String? supervisor, DateTime? targetDefenseDate}) {
+    _repository.updateProfile(
+      name: name,
+      supervisor: supervisor,
+      targetDefenseDate: targetDefenseDate,
+    );
     notifyListeners();
   }
 

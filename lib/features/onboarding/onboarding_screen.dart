@@ -36,14 +36,14 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       gradient: AppColors.successGradient,
       title: 'Manajemen Referensi yang Rapi',
       subtitle:
-          'Simpan jurnal PDF, beri tag, dan generate sitasi APA/IEEE dalam hitungan detik. Pustakamu, terorganisir.',
+          'Tempel link/DOI artikel dan datanya terisi otomatis. Kelompokkan per BAB, lalu salin sitasi APA dalam hitungan detik.',
     ),
     _OnboardItem(
       icon: Icons.favorite_rounded,
       gradient: AppColors.accentGradient,
       title: 'Kamu Tidak Sendirian',
       subtitle:
-          'Bergabung dengan komunitas mahasiswa lain, lakukan check-in harian, dan jaga kesehatan mental melalui Wellness Corner.',
+          'Bergabung dengan squad teman satu pembimbing, berbagi rencana harian, dan jaga kesehatan mental melalui Wellness Corner.',
     ),
   ];
 
@@ -80,19 +80,23 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                           gradient: AppColors.primaryGradient,
                           borderRadius: BorderRadius.circular(8),
                         ),
-                        child: const Icon(Icons.school_rounded, color: Colors.white, size: 18),
+                        child: const Icon(Icons.school_rounded,
+                            color: Colors.white, size: 18),
                       ),
                       const SizedBox(width: 8),
                       const Text(
                         'SkripsiKita',
-                        style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
+                        style: TextStyle(
+                            fontSize: 16, fontWeight: FontWeight.w800),
                       ),
                     ],
                   ),
                   if (!isLast)
                     TextButton(
                       onPressed: () async {
-                        await context.read<AuthViewModel>().completeOnboarding();
+                        await context
+                            .read<AuthViewModel>()
+                            .completeOnboarding();
                         if (mounted) context.go('/login');
                       },
                       child: const Text('Lewati'),
@@ -108,7 +112,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 itemBuilder: (context, index) {
                   final page = _pages[index];
                   return Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 24, vertical: 24),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.center,
                       mainAxisAlignment: MainAxisAlignment.center,
@@ -121,19 +126,21 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                             borderRadius: BorderRadius.circular(60),
                             boxShadow: [
                               BoxShadow(
-                                color: page.gradient.colors.first.withValues(alpha: 0.3),
+                                color: page.gradient.colors.first
+                                    .withValues(alpha: 0.3),
                                 blurRadius: 32,
                                 offset: const Offset(0, 16),
                               ),
                             ],
                           ),
-                          child: Icon(page.icon, size: 110, color: Colors.white),
+                          child:
+                              Icon(page.icon, size: 110, color: Colors.white),
                         ),
                         const SizedBox(height: 48),
                         Text(
                           page.title,
                           textAlign: TextAlign.center,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 24,
                             fontWeight: FontWeight.w800,
                             color: AppColors.textPrimary,
@@ -144,7 +151,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         Text(
                           page.subtitle,
                           textAlign: TextAlign.center,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 14,
                             color: AppColors.textSecondary,
                             height: 1.5,

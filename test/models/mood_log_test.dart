@@ -74,7 +74,8 @@ void main() {
   group('MoodLog — score mapping (untuk perhitungan rata-rata)', () {
     test('Mood.veryHappy memiliki score 5 (skor tertinggi)', () {
       // ARRANGE & ACT
-      final score = MoodLog(loggedAt: DateTime.now(), mood: Mood.veryHappy).score;
+      final score =
+          MoodLog(loggedAt: DateTime.now(), mood: Mood.veryHappy).score;
 
       // ASSERT
       expect(score, equals(5));
@@ -132,7 +133,8 @@ void main() {
   group('MoodLog — label mapping (Bahasa Indonesia)', () {
     test('Mood.veryHappy → "Sangat senang"', () {
       // ARRANGE & ACT
-      final label = MoodLog(loggedAt: DateTime.now(), mood: Mood.veryHappy).label;
+      final label =
+          MoodLog(loggedAt: DateTime.now(), mood: Mood.veryHappy).label;
 
       // ASSERT
       expect(label, equals('Sangat senang'));

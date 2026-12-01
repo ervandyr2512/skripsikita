@@ -117,7 +117,8 @@ void main() {
       expect(find.text('Password minimal 6 karakter'), findsOneWidget);
     });
 
-    testWidgets('input valid tidak menampilkan error sebelum submit', (tester) async {
+    testWidgets('input valid tidak menampilkan error sebelum submit',
+        (tester) async {
       // ARRANGE
       await tester.pumpWidget(_wrapWithProvider(const LoginScreen()));
 
@@ -136,7 +137,8 @@ void main() {
   });
 
   group('LoginScreen — Password visibility toggle', () {
-    testWidgets('icon mata "visibility_off" muncul awalnya (password tersembunyi)',
+    testWidgets(
+        'icon mata "visibility_off" muncul awalnya (password tersembunyi)',
         (tester) async {
       // ARRANGE & ACT
       await tester.pumpWidget(_wrapWithProvider(const LoginScreen()));
@@ -146,7 +148,8 @@ void main() {
       expect(find.byIcon(Icons.visibility_rounded), findsNothing);
     });
 
-    testWidgets('tap icon mata → toggle ke icon "visibility" (password terlihat)',
+    testWidgets(
+        'tap icon mata → toggle ke icon "visibility" (password terlihat)',
         (tester) async {
       // ARRANGE
       await tester.pumpWidget(_wrapWithProvider(const LoginScreen()));

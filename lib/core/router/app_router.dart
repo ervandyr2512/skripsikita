@@ -4,6 +4,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import '../constants/app_constants.dart';
 
 import '../../features/auth/login_screen.dart';
 import '../../features/auth/register_screen.dart';
@@ -51,7 +52,8 @@ class AppRouter {
       },
       routes: [
         GoRoute(path: '/splash', builder: (_, __) => const SplashScreen()),
-        GoRoute(path: '/onboarding', builder: (_, __) => const OnboardingScreen()),
+        GoRoute(
+            path: '/onboarding', builder: (_, __) => const OnboardingScreen()),
         GoRoute(path: '/login', builder: (_, __) => const LoginScreen()),
         GoRoute(path: '/register', builder: (_, __) => const RegisterScreen()),
 
@@ -61,19 +63,34 @@ class AppRouter {
           builder: (context, state, child) => MainShell(child: child),
           routes: [
             GoRoute(path: '/home', builder: (_, __) => const DashboardScreen()),
-            GoRoute(path: '/timeline', builder: (_, __) => const TimelineScreen()),
-            GoRoute(path: '/bimbingan', builder: (_, __) => const BimbinganScreen()),
-            GoRoute(path: '/references', builder: (_, __) => const ReferencesScreen()),
+            GoRoute(
+                path: '/timeline', builder: (_, __) => const TimelineScreen()),
+            GoRoute(
+                path: '/bimbingan',
+                builder: (_, __) => const BimbinganScreen()),
+            GoRoute(
+                path: '/references',
+                builder: (_, __) => const ReferencesScreen()),
             GoRoute(path: '/squad', builder: (_, __) => const SquadScreen()),
-            GoRoute(path: '/skripsibot', builder: (_, __) => const SkripsiBotScreen()),
+            GoRoute(
+                path: '/skripsibot',
+                builder: (_, __) => const SkripsiBotScreen()),
           ],
         ),
 
-        GoRoute(path: '/add-milestone', builder: (_, __) => const AddMilestoneScreen()),
-        GoRoute(path: '/schedule-consultation', builder: (_, __) => const ScheduleConsultationScreen()),
-        GoRoute(path: '/add-reference', builder: (_, __) => const AddReferenceScreen()),
+        GoRoute(
+            path: '/add-milestone',
+            builder: (_, __) => const AddMilestoneScreen()),
+        GoRoute(
+            path: '/schedule-consultation',
+            builder: (_, __) => const ScheduleConsultationScreen()),
+        GoRoute(
+            path: '/add-reference',
+            builder: (_, __) => const AddReferenceScreen()),
         GoRoute(path: '/wellness', builder: (_, __) => const WellnessScreen()),
-        GoRoute(path: '/mood-history', builder: (_, __) => const MoodHistoryScreen()),
+        GoRoute(
+            path: '/mood-history',
+            builder: (_, __) => const MoodHistoryScreen()),
         GoRoute(path: '/profile', builder: (_, __) => const ProfileScreen()),
       ],
       errorBuilder: (context, state) => Scaffold(
@@ -83,12 +100,15 @@ class AppRouter {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(Icons.warning_amber_rounded, size: 64, color: Colors.orange),
+                const Icon(Icons.warning_amber_rounded,
+                    size: 64, color: Colors.orange),
                 const SizedBox(height: 16),
                 const Text('Halaman tidak ditemukan',
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                    style:
+                        TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
                 const SizedBox(height: 8),
-                Text(state.uri.toString(), style: TextStyle(color: Colors.grey[600])),
+                Text(state.uri.toString(),
+                    style: TextStyle(color: AppColors.textSecondary)),
                 const SizedBox(height: 24),
                 ElevatedButton(
                   onPressed: () => context.go('/home'),

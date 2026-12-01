@@ -110,8 +110,8 @@ void main() {
 
       // ASSERT
       expect(copy.name, equals(newName));
-      expect(copy.email, equals(original.email));  // tetap sama
-      expect(copy.nim, equals(original.nim));      // tetap sama
+      expect(copy.email, equals(original.email)); // tetap sama
+      expect(copy.nim, equals(original.nim)); // tetap sama
     });
 
     test('copyWith dapat mengubah beberapa field sekaligus', () {

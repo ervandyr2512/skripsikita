@@ -62,7 +62,9 @@ void main() {
       for (int i = 0; i < upcoming.length - 1; i++) {
         expect(
           upcoming[i].scheduledAt.isBefore(upcoming[i + 1].scheduledAt) ||
-              upcoming[i].scheduledAt.isAtSameMomentAs(upcoming[i + 1].scheduledAt),
+              upcoming[i]
+                  .scheduledAt
+                  .isAtSameMomentAs(upcoming[i + 1].scheduledAt),
           isTrue,
         );
       }
@@ -151,7 +153,8 @@ void main() {
       expect(found.notes, equals('Bagus, lanjut BAB 2'));
     });
 
-    test('completeWithNotes() membuat konsultasi pindah dari upcoming ke past', () {
+    test('completeWithNotes() membuat konsultasi pindah dari upcoming ke past',
+        () {
       // ARRANGE
       final repo = ConsultationRepository();
       final upcoming = repo.getUpcoming().first;
@@ -190,6 +193,29 @@ void main() {
 
       // ASSERT
       expect(repo.getAll().length, equals(initialCount - 1));
+    });
+  });
+
+  group('ConsultationRepository — perlu dicatat (UT #3)', () {
+    test('sesi yang sudah lewat dan belum selesai masuk getNeedsNotes', () {
+      final repo = ConsultationRepository();
+      final pending = repo.getNeedsNotes();
+      expect(pending, isNotEmpty);
+      for (final c in pending) {
+        expect(c.completed, isFalse);
+        expect(c.endsAt.isBefore(DateTime.now()), isTrue);
+      }
+    });
+
+    test(
+        'setelah dicatat, sesi tidak lagi perlu dicatat dan bisa dicari per milestone',
+        () {
+      final repo = ConsultationRepository();
+      final c = repo.getNeedsNotes().first;
+      repo.completeWithNotes(c.id, 'Tambah 3 jurnal terbaru');
+      expect(repo.getNeedsNotes().any((x) => x.id == c.id), isFalse);
+      final linked = repo.getByMilestone(c.milestoneId!);
+      expect(linked.first.notes, 'Tambah 3 jurnal terbaru');
     });
   });
 }

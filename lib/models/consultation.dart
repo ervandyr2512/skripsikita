@@ -10,6 +10,10 @@ class Consultation {
   String? notes;
   bool completed;
 
+  /// Milestone yang dibahas di sesi ini (opsional), agar hasil bimbingan
+  /// terlihat juga dari Timeline.
+  String? milestoneId;
+
   Consultation({
     required this.id,
     required this.scheduledAt,
@@ -18,5 +22,11 @@ class Consultation {
     required this.supervisorName,
     this.notes,
     this.completed = false,
+    this.milestoneId,
   });
+
+  DateTime get endsAt => scheduledAt.add(Duration(minutes: durationMinutes));
+
+  /// Sesi sudah lewat tetapi hasilnya belum dicatat.
+  bool get needsNotes => !completed && endsAt.isBefore(DateTime.now());
 }

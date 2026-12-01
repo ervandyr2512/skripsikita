@@ -70,7 +70,8 @@ void main() {
       final lastLog = repo.getAll().last;
       expect(lastLog.mood, equals(Mood.verySad));
       expect(
-        lastLog.loggedAt.isAfter(beforeLog.subtract(const Duration(seconds: 1))),
+        lastLog.loggedAt
+            .isAfter(beforeLog.subtract(const Duration(seconds: 1))),
         isTrue,
       );
     });
@@ -119,15 +120,16 @@ void main() {
       expect(avg, equals(5.0));
     });
 
-    test('rata-rata dengan campuran mood menghasilkan rata-rata aritmatika', () {
+    test('rata-rata dengan campuran mood menghasilkan rata-rata aritmatika',
+        () {
       // ARRANGE
       final repo = WellnessRepository();
       for (final log in [...repo.getAll()]) {
         repo.deleteLog(log.loggedAt);
       }
       repo.logMood(Mood.veryHappy); // 5
-      repo.logMood(Mood.neutral);   // 3
-      repo.logMood(Mood.verySad);   // 1
+      repo.logMood(Mood.neutral); // 3
+      repo.logMood(Mood.verySad); // 1
       // Ekspektasi: (5+3+1)/3 = 3.0
 
       // ACT
@@ -178,7 +180,8 @@ void main() {
       expect(result, isEmpty);
     });
 
-    test('getLast(365) mengembalikan log lebih banyak/sama dengan getLast(7)', () {
+    test('getLast(365) mengembalikan log lebih banyak/sama dengan getLast(7)',
+        () {
       // ARRANGE
       final repo = WellnessRepository();
 

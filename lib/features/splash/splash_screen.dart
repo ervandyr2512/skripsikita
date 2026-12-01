@@ -56,7 +56,8 @@ class _SplashScreenState extends State<SplashScreen>
         child: SafeArea(
           child: Center(
             child: FadeTransition(
-              opacity: CurvedAnimation(parent: _controller, curve: Curves.easeIn),
+              opacity:
+                  CurvedAnimation(parent: _controller, curve: Curves.easeIn),
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
@@ -70,7 +71,8 @@ class _SplashScreenState extends State<SplashScreen>
                         color: Colors.white.withValues(alpha: 0.15),
                         borderRadius: BorderRadius.circular(28),
                         border: Border.all(
-                            color: Colors.white.withValues(alpha: 0.3), width: 2),
+                            color: Colors.white.withValues(alpha: 0.3),
+                            width: 2),
                       ),
                       child: const Icon(Icons.school_rounded,
                           size: 56, color: Colors.white),

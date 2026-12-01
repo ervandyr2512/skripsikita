@@ -27,9 +27,29 @@ class WellnessRepository {
 
   List<Map<String, dynamic>> getWellnessContent() => MockData.wellnessContent();
 
+  /// Mood yang dicatat hari ini (null jika belum check-in).
+  MoodLog? getToday() {
+    final now = DateTime.now();
+    for (final m in _moodLogs.reversed) {
+      if (m.loggedAt.year == now.year &&
+          m.loggedAt.month == now.month &&
+          m.loggedAt.day == now.day) {
+        return m;
+      }
+    }
+    return null;
+  }
+
   // CREATE
   void logMood(Mood mood, {String? note}) {
     _moodLogs.add(MoodLog(loggedAt: DateTime.now(), mood: mood, note: note));
+  }
+
+  // UPSERT: satu check-in per hari dari kartu Beranda; mengganti yang lama.
+  void setTodayMood(Mood mood) {
+    final today = getToday();
+    if (today != null) _moodLogs.remove(today);
+    logMood(mood, note: today?.note);
   }
 
   // DELETE

@@ -15,6 +15,14 @@ class ConsultationViewModel extends ChangeNotifier {
   List<Consultation> get allConsultations => _repository.getAll();
   List<Consultation> get upcoming => _repository.getUpcoming();
   List<Consultation> get past => _repository.getPast();
+  List<Consultation> get needsNotes => _repository.getNeedsNotes();
+
+  /// Jadwal yang belum lewat (untuk daftar "Jadwal Mendatang").
+  List<Consultation> get scheduled =>
+      upcoming.where((c) => !c.needsNotes).toList();
+
+  List<Consultation> forMilestone(String milestoneId) =>
+      _repository.getByMilestone(milestoneId);
 
   // ====== CRUD ======
   void scheduleConsultation(Consultation consultation) {

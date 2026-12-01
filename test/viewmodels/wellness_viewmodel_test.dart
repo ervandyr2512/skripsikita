@@ -169,4 +169,21 @@ void main() {
       expect(content, isNotEmpty);
     });
   });
+
+  group('WellnessViewModel — mood hari ini (kartu Beranda)', () {
+    test('belum ada check-in hari ini pada data awal', () {
+      final vm = WellnessViewModel(WellnessRepository());
+      expect(vm.todayMood, isNull);
+    });
+
+    test('setTodayMood mencatat lalu mengganti, bukan menambah dua kali', () {
+      final vm = WellnessViewModel(WellnessRepository());
+      final before = vm.moodHistory.length;
+      vm.setTodayMood(Mood.happy);
+      expect(vm.todayMood?.mood, Mood.happy);
+      vm.setTodayMood(Mood.sad);
+      expect(vm.todayMood?.mood, Mood.sad);
+      expect(vm.moodHistory.length, before + 1);
+    });
+  });
 }

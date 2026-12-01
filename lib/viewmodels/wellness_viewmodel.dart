@@ -18,12 +18,19 @@ class WellnessViewModel extends ChangeNotifier {
   // ====== READS ======
   List<MoodLog> get moodHistory => _repository.getAll();
   double get averageScore => _repository.getAverageScore(lastDays: 7);
+  MoodLog? get todayMood => _repository.getToday();
   List<Map<String, dynamic>> get wellnessContent =>
       _repository.getWellnessContent();
 
   // ====== ACTIONS ======
   void selectMood(Mood mood) {
     _selectedMood = mood;
+    notifyListeners();
+  }
+
+  /// Dipakai kartu "Mood hari ini" di Beranda: sekali ketuk langsung tercatat.
+  void setTodayMood(Mood mood) {
+    _repository.setTodayMood(mood);
     notifyListeners();
   }
 

@@ -1,4 +1,15 @@
+// VIEW: SquadScreen (tab "Komunitas")
+// Rekomendasi UT #7 (R3, R4): fungsi dan cakupan anggota Komunitas belum jelas.
+//  - Kartu "Tentang Squad": anggota = mahasiswa satu dosen pembimbing,
+//    apa yang dibagikan, dan bahwa mood tidak terlihat oleh squad.
+//  - Undang anggota lewat kode squad atau email kampus.
+//  - Aktivitas langsung muncul saat ada yang berbagi rencana / mengundang,
+//    dengan waktu relatif yang diperbarui otomatis.
+
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/constants/app_constants.dart';
@@ -6,14 +17,37 @@ import '../../models/models.dart';
 import '../../shared/widgets/gradient_card.dart';
 import '../../viewmodels/squad_viewmodel.dart';
 
-class SquadScreen extends StatelessWidget {
+class SquadScreen extends StatefulWidget {
   const SquadScreen({super.key});
+
+  @override
+  State<SquadScreen> createState() => _SquadScreenState();
+}
+
+class _SquadScreenState extends State<SquadScreen> {
+  Timer? _ticker;
+
+  @override
+  void initState() {
+    super.initState();
+    // Perbarui label "x menit lalu" tanpa perlu menarik layar.
+    _ticker = Timer.periodic(const Duration(seconds: 30), (_) {
+      if (mounted) setState(() {});
+    });
+  }
+
+  @override
+  void dispose() {
+    _ticker?.cancel();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     final vm = context.watch<SquadViewModel>();
     final squad = vm.squad;
-    final checkedToday = vm.checkedInCount;
+    final active = squad.activeMembers.length;
+    final invited = squad.members.length - active;
 
     return Scaffold(
       appBar: AppBar(
@@ -21,12 +55,9 @@ class SquadScreen extends StatelessWidget {
         title: const Text('Komunitas Saya'),
         actions: [
           IconButton(
+            tooltip: 'Undang teman',
             icon: const Icon(Icons.person_add_alt_rounded),
-            onPressed: () {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Undang anggota baru (demo)')),
-              );
-            },
+            onPressed: () => _showInviteSheet(context),
           ),
         ],
       ),
@@ -47,44 +78,38 @@ class SquadScreen extends StatelessWidget {
                         color: Colors.white.withValues(alpha: 0.2),
                         borderRadius: BorderRadius.circular(14),
                       ),
-                      child: const Icon(Icons.groups_rounded, color: Colors.white, size: 26),
+                      child: const Icon(Icons.groups_rounded,
+                          color: Colors.white, size: 26),
                     ),
                     const SizedBox(width: 14),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
-                            squad.name,
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 18,
-                              fontWeight: FontWeight.w800,
-                            ),
-                          ),
+                          Text(squad.name,
+                              style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.w800)),
                           const SizedBox(height: 2),
                           Text(
-                            '${squad.members.length} anggota • Target sidang ${squad.defenseWindow} minggu',
+                            '$active anggota${invited > 0 ? ' · $invited diundang' : ''} • Pembimbing ${squad.supervisor.split(',').first}',
                             style: TextStyle(
-                              color: Colors.white.withValues(alpha: 0.9),
-                              fontSize: 12,
-                            ),
+                                color: Colors.white.withValues(alpha: 0.9),
+                                fontSize: 12),
                           ),
                         ],
                       ),
                     ),
                   ],
                 ),
-                const SizedBox(height: 16),
-                Text(
-                  squad.description,
-                  style: TextStyle(
-                    color: Colors.white.withValues(alpha: 0.95),
-                    fontSize: 13,
-                    height: 1.5,
-                  ),
-                ),
-                const SizedBox(height: 16),
+                const SizedBox(height: 14),
+                Text(squad.description,
+                    style: TextStyle(
+                        color: Colors.white.withValues(alpha: 0.95),
+                        fontSize: 13,
+                        height: 1.5)),
+                const SizedBox(height: 14),
                 Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
@@ -93,17 +118,16 @@ class SquadScreen extends StatelessWidget {
                   ),
                   child: Row(
                     children: [
-                      const Icon(Icons.local_fire_department_rounded, color: Colors.white),
+                      const Icon(Icons.local_fire_department_rounded,
+                          color: Colors.white),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
-                          '$checkedToday/${squad.members.length} anggota check-in hari ini',
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 13,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
+                            '${vm.checkedInCount}/$active anggota sudah berbagi rencana hari ini',
+                            style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 13,
+                                fontWeight: FontWeight.w700)),
                       ),
                     ],
                   ),
@@ -111,85 +135,240 @@ class SquadScreen extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(height: 20),
-          const SectionHeader(title: 'Check-in Hari Ini'),
           const SizedBox(height: 12),
-          _DailyCheckInCard(),
+          _AboutSquadCard(squad: squad),
           const SizedBox(height: 20),
-          const SectionHeader(title: 'Anggota Komunitas'),
+          // Temuan UT #1: istilah dibedakan dari check-in mood di Beranda.
+          const SectionHeader(title: 'Rencana Squad Hari Ini'),
+          const SizedBox(height: 12),
+          const _DailyPlanCard(),
+          const SizedBox(height: 20),
+          SectionHeader(
+            title: 'Anggota Squad',
+            action: 'Undang',
+            onAction: () => _showInviteSheet(context),
+          ),
           const SizedBox(height: 12),
           ...squad.members.map((m) => Padding(
                 padding: const EdgeInsets.only(bottom: 10),
                 child: _MemberTile(member: m),
               )),
           const SizedBox(height: 20),
-          const SectionHeader(title: 'Aktivitas Komunitas'),
+          Row(
+            children: [
+              const Expanded(child: SectionHeader(title: 'Aktivitas Squad')),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                decoration: BoxDecoration(
+                  color: AppColors.success.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(
+                      width: 7,
+                      height: 7,
+                      decoration: const BoxDecoration(
+                          color: AppColors.success, shape: BoxShape.circle),
+                    ),
+                    const SizedBox(width: 5),
+                    const Text('Langsung',
+                        style: TextStyle(
+                            fontSize: 10,
+                            fontWeight: FontWeight.w800,
+                            color: AppColors.success)),
+                  ],
+                ),
+              ),
+            ],
+          ),
           const SizedBox(height: 12),
-          ..._mockActivities.map((a) => Padding(
-                padding: const EdgeInsets.only(bottom: 10),
-                child: _ActivityTile(activity: a),
-              )),
+          AnimatedSize(
+            duration: const Duration(milliseconds: 250),
+            alignment: Alignment.topCenter,
+            child: Column(
+              children: vm.activities
+                  .map((a) => Padding(
+                        padding: const EdgeInsets.only(bottom: 10),
+                        child: _ActivityTile(activity: a),
+                      ))
+                  .toList(),
+            ),
+          ),
           const SizedBox(height: 24),
+        ],
+      ),
+    );
+  }
+
+  void _showInviteSheet(BuildContext context) {
+    final vm = context.read<SquadViewModel>();
+    final squad = vm.squad;
+    final emailController = TextEditingController();
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (ctx) => Padding(
+        padding: EdgeInsets.fromLTRB(
+            20, 0, 20, 24 + MediaQuery.of(ctx).viewInsets.bottom),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text('Undang Teman Satu Pembimbing',
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+            const SizedBox(height: 6),
+            Text(
+              '${squad.name} khusus mahasiswa bimbingan ${squad.supervisor.split(',').first}. Bagikan kode squad, atau undang lewat email kampus.',
+              style: TextStyle(
+                  fontSize: 13, height: 1.45, color: AppColors.textSecondary),
+            ),
+            const SizedBox(height: 16),
+            Container(
+              padding: const EdgeInsets.fromLTRB(16, 10, 6, 10),
+              decoration: BoxDecoration(
+                color: AppColors.accent.withValues(alpha: 0.08),
+                borderRadius: BorderRadius.circular(14),
+                border:
+                    Border.all(color: AppColors.accent.withValues(alpha: 0.3)),
+              ),
+              child: Row(
+                children: [
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('KODE SQUAD',
+                          style: TextStyle(
+                              fontSize: 10,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: 0.8,
+                              color: AppColors.textSecondary)),
+                      const SizedBox(height: 2),
+                      Text(squad.inviteCode,
+                          style: const TextStyle(
+                              fontSize: 22,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: 2)),
+                    ],
+                  ),
+                  const Spacer(),
+                  TextButton.icon(
+                    onPressed: () {
+                      Clipboard.setData(ClipboardData(text: squad.inviteCode));
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(content: Text('Kode squad disalin 📋')),
+                      );
+                    },
+                    icon: const Icon(Icons.copy_rounded, size: 18),
+                    label: const Text('Salin'),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 16),
+            const Text('Atau undang lewat email kampus',
+                style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
+            const SizedBox(height: 8),
+            TextField(
+              controller: emailController,
+              keyboardType: TextInputType.emailAddress,
+              autocorrect: false,
+              decoration: const InputDecoration(
+                hintText: 'nama@student.kampus.ac.id',
+                prefixIcon: Icon(Icons.mail_outline_rounded, size: 20),
+              ),
+            ),
+            const SizedBox(height: 16),
+            ElevatedButton.icon(
+              onPressed: () {
+                final email = emailController.text.trim();
+                if (!email.contains('@') || !email.contains('.')) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                        content: Text('Masukkan email kampus yang valid')),
+                  );
+                  return;
+                }
+                vm.inviteMember(email);
+                Navigator.pop(ctx);
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                      content: Text('Undangan terkirim ke $email'),
+                      backgroundColor: AppColors.success),
+                );
+              },
+              icon:
+                  const Icon(Icons.send_rounded, color: Colors.white, size: 18),
+              label: const Text('Kirim Undangan'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _AboutSquadCard extends StatelessWidget {
+  final Squad squad;
+  const _AboutSquadCard({required this.squad});
+
+  @override
+  Widget build(BuildContext context) {
+    Widget line(IconData icon, String text) => Padding(
+          padding: const EdgeInsets.only(top: 8),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(icon, size: 16, color: AppColors.info),
+              const SizedBox(width: 8),
+              Expanded(
+                  child: Text(text,
+                      style: TextStyle(
+                          fontSize: 12,
+                          height: 1.4,
+                          color: AppColors.textPrimary))),
+            ],
+          ),
+        );
+    return Container(
+      padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
+      decoration: BoxDecoration(
+        color: AppColors.info.withValues(alpha: AppColors.isDark ? 0.14 : 0.07),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.info.withValues(alpha: 0.25)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('TENTANG SQUAD',
+              style: TextStyle(
+                  fontSize: 10,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: 0.8,
+                  color: AppColors.info)),
+          line(Icons.school_outlined,
+              'Anggota: mahasiswa bimbingan ${squad.supervisor.split(',').first}, maksimal 6 orang.'),
+          line(Icons.campaign_outlined,
+              'Yang dibagikan: rencana harian dan progres BAB, bukan isi skripsi.'),
+          line(Icons.lock_outline_rounded,
+              'Mood dicatat terpisah di Beranda dan tidak terlihat oleh squad.'),
         ],
       ),
     );
   }
 }
 
-final _mockActivities = [
-  _Activity(
-    name: 'Dimas A.',
-    avatar: 'D',
-    color: const Color(0xFF06B6D4),
-    action: 'menyelesaikan milestone "Revisi BAB 1" 🎉',
-    timeAgo: '10 menit yang lalu',
-  ),
-  _Activity(
-    name: 'Sari W.',
-    avatar: 'S',
-    color: const Color(0xFFFB7185),
-    action: 'menambahkan 3 referensi baru ke vault',
-    timeAgo: '1 jam yang lalu',
-  ),
-  _Activity(
-    name: 'Bayu R.',
-    avatar: 'B',
-    color: const Color(0xFFF59E0B),
-    action: 'menjadwalkan bimbingan untuk besok pagi',
-    timeAgo: '3 jam yang lalu',
-  ),
-  _Activity(
-    name: 'Naya M.',
-    avatar: 'N',
-    color: const Color(0xFF10B981),
-    action: 'check-in: "Hari ini akan tulis BAB 2 sub-bab 2.1"',
-    timeAgo: 'kemarin',
-  ),
-];
+class _DailyPlanCard extends StatefulWidget {
+  const _DailyPlanCard();
 
-class _Activity {
-  final String name;
-  final String avatar;
-  final Color color;
-  final String action;
-  final String timeAgo;
-  const _Activity({
-    required this.name,
-    required this.avatar,
-    required this.color,
-    required this.action,
-    required this.timeAgo,
-  });
-}
-
-class _DailyCheckInCard extends StatefulWidget {
   @override
-  State<_DailyCheckInCard> createState() => _DailyCheckInCardState();
+  State<_DailyPlanCard> createState() => _DailyPlanCardState();
 }
 
-class _DailyCheckInCardState extends State<_DailyCheckInCard> {
+class _DailyPlanCardState extends State<_DailyPlanCard> {
   final _controller = TextEditingController();
-  bool _submitted = false;
 
   @override
   void dispose() {
@@ -199,74 +378,75 @@ class _DailyCheckInCardState extends State<_DailyCheckInCard> {
 
   @override
   Widget build(BuildContext context) {
+    final vm = context.watch<SquadViewModel>();
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: AnimatedSwitcher(
           duration: const Duration(milliseconds: 250),
-          child: _submitted
+          child: vm.hasCheckedInToday
               ? Column(
                   key: const ValueKey('done'),
                   children: [
                     Container(
-                      width: 60,
-                      height: 60,
+                      width: 56,
+                      height: 56,
                       decoration: BoxDecoration(
                         color: AppColors.success.withValues(alpha: 0.12),
                         borderRadius: BorderRadius.circular(16),
                       ),
                       child: const Icon(Icons.check_rounded,
-                          color: AppColors.success, size: 32),
+                          color: AppColors.success, size: 30),
                     ),
-                    const SizedBox(height: 12),
-                    const Text(
-                      'Kamu sudah check-in hari ini! 🔥',
-                      style: TextStyle(fontWeight: FontWeight.w800, fontSize: 15),
-                    ),
+                    const SizedBox(height: 10),
+                    const Text('Rencanamu sudah dibagikan! 🔥',
+                        style: TextStyle(
+                            fontWeight: FontWeight.w800, fontSize: 15)),
                     const SizedBox(height: 4),
-                    Text(
-                      _controller.text,
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        fontSize: 12,
-                        color: AppColors.textSecondary,
-                        fontStyle: FontStyle.italic,
-                      ),
-                    ),
+                    Text('"${vm.todayCheckIn}"',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                            fontSize: 12,
+                            color: AppColors.textSecondary,
+                            fontStyle: FontStyle.italic)),
                   ],
                 )
               : Column(
                   key: const ValueKey('input'),
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
-                      'Apa yang akan kamu kerjakan hari ini?',
-                      style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14),
-                    ),
+                    const Text('Apa yang akan kamu kerjakan hari ini?',
+                        style: TextStyle(
+                            fontWeight: FontWeight.w800, fontSize: 14)),
                     const SizedBox(height: 8),
                     TextField(
                       controller: _controller,
                       maxLines: 2,
                       decoration: const InputDecoration(
-                        hintText: 'mis. Tulis sub-bab 2.1 sampai jam 5 sore',
-                      ),
+                          hintText: 'mis. Tulis sub-bab 2.1 sampai jam 5 sore'),
                     ),
                     const SizedBox(height: 12),
                     SizedBox(
                       width: double.infinity,
                       child: ElevatedButton.icon(
                         onPressed: () {
-                          if (_controller.text.trim().isEmpty) {
+                          final text = _controller.text.trim();
+                          if (text.isEmpty) {
                             ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(content: Text('Tulis target hari ini dulu yuk')),
+                              const SnackBar(
+                                  content:
+                                      Text('Tulis rencana hari ini dulu, yuk')),
                             );
                             return;
                           }
-                          setState(() => _submitted = true);
+                          FocusScope.of(context).unfocus();
+                          context.read<SquadViewModel>().submitCheckIn(text);
                         },
-                        icon: const Icon(Icons.check_rounded, color: Colors.white, size: 18),
-                        label: const Text('Check-in'),
-                        style: ElevatedButton.styleFrom(minimumSize: const Size.fromHeight(44)),
+                        icon: const Icon(Icons.check_rounded,
+                            color: Colors.white, size: 18),
+                        label: const Text('Bagikan Rencana'),
+                        style: ElevatedButton.styleFrom(
+                            minimumSize: const Size.fromHeight(44)),
                       ),
                     ),
                   ],
@@ -283,6 +463,12 @@ class _MemberTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isMe = member.name == SquadViewModel.me;
+    final (label, color) = member.invited
+        ? ('Diundang', AppColors.warning)
+        : member.checkedInToday
+            ? ('Berbagi ✓', AppColors.success)
+            : ('Belum', AppColors.textHint);
     return Card(
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
@@ -294,18 +480,18 @@ class _MemberTile extends StatelessWidget {
                   width: 44,
                   height: 44,
                   decoration: BoxDecoration(
-                    gradient: AppColors.primaryGradient,
+                    gradient: member.invited ? null : AppColors.primaryGradient,
+                    color: member.invited ? AppColors.divider : null,
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Center(
-                    child: Text(
-                      member.avatar,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontWeight: FontWeight.w800,
-                        fontSize: 18,
-                      ),
-                    ),
+                    child: Text(member.avatar,
+                        style: TextStyle(
+                            color: member.invited
+                                ? AppColors.textSecondary
+                                : Colors.white,
+                            fontWeight: FontWeight.w800,
+                            fontSize: 18)),
                   ),
                 ),
                 if (member.checkedInToday)
@@ -318,7 +504,7 @@ class _MemberTile extends StatelessWidget {
                       decoration: BoxDecoration(
                         color: AppColors.success,
                         shape: BoxShape.circle,
-                        border: Border.all(color: Colors.white, width: 2),
+                        border: Border.all(color: AppColors.surface, width: 2),
                       ),
                     ),
                   ),
@@ -329,16 +515,17 @@ class _MemberTile extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  Text(isMe ? '${member.name} (kamu)' : member.name,
+                      style: const TextStyle(
+                          fontWeight: FontWeight.w700, fontSize: 14)),
                   Text(
-                    member.name,
-                    style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
-                  ),
-                  Text(
-                    member.prodi,
-                    style: const TextStyle(
-                      fontSize: 11,
-                      color: AppColors.textSecondary,
-                    ),
+                    member.invited
+                        ? 'Menunggu bergabung · ${member.prodi}'
+                        : '${member.prodi} · sedang ${member.currentChapter ?? '-'}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style:
+                        TextStyle(fontSize: 11, color: AppColors.textSecondary),
                   ),
                 ],
               ),
@@ -346,19 +533,14 @@ class _MemberTile extends StatelessWidget {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
               decoration: BoxDecoration(
-                color: member.checkedInToday
-                    ? AppColors.success.withValues(alpha: 0.12)
-                    : AppColors.divider,
+                color: label == 'Belum'
+                    ? AppColors.divider
+                    : color.withValues(alpha: 0.12),
                 borderRadius: BorderRadius.circular(8),
               ),
-              child: Text(
-                member.checkedInToday ? 'Check-in ✓' : 'Belum',
-                style: TextStyle(
-                  fontSize: 10,
-                  fontWeight: FontWeight.w700,
-                  color: member.checkedInToday ? AppColors.success : AppColors.textHint,
-                ),
-              ),
+              child: Text(label,
+                  style: TextStyle(
+                      fontSize: 10, fontWeight: FontWeight.w700, color: color)),
             ),
           ],
         ),
@@ -368,8 +550,17 @@ class _MemberTile extends StatelessWidget {
 }
 
 class _ActivityTile extends StatelessWidget {
-  final _Activity activity;
+  final SquadActivity activity;
   const _ActivityTile({required this.activity});
+
+  static String _timeAgo(DateTime t) {
+    final d = DateTime.now().difference(t);
+    if (d.inMinutes < 1) return 'baru saja';
+    if (d.inMinutes < 60) return '${d.inMinutes} menit yang lalu';
+    if (d.inHours < 24) return '${d.inHours} jam yang lalu';
+    if (d.inDays == 1) return 'kemarin';
+    return '${d.inDays} hari yang lalu';
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -380,11 +571,10 @@ class _ActivityTile extends StatelessWidget {
           children: [
             CircleAvatar(
               radius: 18,
-              backgroundColor: activity.color,
-              child: Text(
-                activity.avatar,
-                style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800),
-              ),
+              backgroundColor: Color(activity.colorValue),
+              child: Text(activity.avatar,
+                  style: const TextStyle(
+                      color: Colors.white, fontWeight: FontWeight.w800)),
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -393,21 +583,21 @@ class _ActivityTile extends StatelessWidget {
                 children: [
                   RichText(
                     text: TextSpan(
-                      style: const TextStyle(color: AppColors.textPrimary, fontSize: 13),
+                      style:
+                          TextStyle(color: AppColors.textPrimary, fontSize: 13),
                       children: [
                         TextSpan(
-                          text: activity.name,
-                          style: const TextStyle(fontWeight: FontWeight.w800),
-                        ),
+                            text: activity.name,
+                            style:
+                                const TextStyle(fontWeight: FontWeight.w800)),
                         TextSpan(text: ' ${activity.action}'),
                       ],
                     ),
                   ),
                   const SizedBox(height: 2),
-                  Text(
-                    activity.timeAgo,
-                    style: const TextStyle(fontSize: 11, color: AppColors.textHint),
-                  ),
+                  Text(_timeAgo(activity.at),
+                      style:
+                          TextStyle(fontSize: 11, color: AppColors.textHint)),
                 ],
               ),
             ),

@@ -66,7 +66,8 @@ class _SkripsiBotScreenState extends State<SkripsiBotScreen> {
                 gradient: AppColors.accentGradient,
                 borderRadius: BorderRadius.circular(10),
               ),
-              child: const Icon(Icons.smart_toy_rounded, color: Colors.white, size: 20),
+              child: const Icon(Icons.smart_toy_rounded,
+                  color: Colors.white, size: 20),
             ),
             const SizedBox(width: 10),
             const Column(
@@ -74,9 +75,13 @@ class _SkripsiBotScreenState extends State<SkripsiBotScreen> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text('SkripsiBot',
-                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800)),
+                    style:
+                        TextStyle(fontSize: 15, fontWeight: FontWeight.w800)),
                 Text('AI Assistant • Online',
-                    style: TextStyle(fontSize: 10, color: AppColors.success, fontWeight: FontWeight.w600)),
+                    style: TextStyle(
+                        fontSize: 10,
+                        color: AppColors.success,
+                        fontWeight: FontWeight.w600)),
               ],
             ),
           ],
@@ -95,20 +100,25 @@ class _SkripsiBotScreenState extends State<SkripsiBotScreen> {
                 }
                 final m = messages[i];
                 return Align(
-                  alignment: m.fromBot ? Alignment.centerLeft : Alignment.centerRight,
+                  alignment:
+                      m.fromBot ? Alignment.centerLeft : Alignment.centerRight,
                   child: Container(
                     constraints: BoxConstraints(
                       maxWidth: MediaQuery.of(context).size.width * 0.78,
                     ),
                     margin: const EdgeInsets.only(bottom: 12),
                     child: Column(
-                      crossAxisAlignment:
-                          m.fromBot ? CrossAxisAlignment.start : CrossAxisAlignment.end,
+                      crossAxisAlignment: m.fromBot
+                          ? CrossAxisAlignment.start
+                          : CrossAxisAlignment.end,
                       children: [
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 14, vertical: 10),
                           decoration: BoxDecoration(
-                            color: m.fromBot ? Colors.white : AppColors.primary,
+                            color: m.fromBot
+                                ? AppColors.surface
+                                : AppColors.primary,
                             borderRadius: BorderRadius.only(
                               topLeft: const Radius.circular(18),
                               topRight: const Radius.circular(18),
@@ -122,7 +132,9 @@ class _SkripsiBotScreenState extends State<SkripsiBotScreen> {
                           child: Text(
                             m.content,
                             style: TextStyle(
-                              color: m.fromBot ? AppColors.textPrimary : Colors.white,
+                              color: m.fromBot
+                                  ? AppColors.textPrimary
+                                  : Colors.white,
                               fontSize: 13,
                               height: 1.5,
                             ),
@@ -133,7 +145,8 @@ class _SkripsiBotScreenState extends State<SkripsiBotScreen> {
                           padding: const EdgeInsets.symmetric(horizontal: 4),
                           child: Text(
                             DateFormat('HH:mm').format(m.timestamp),
-                            style: const TextStyle(fontSize: 10, color: AppColors.textHint),
+                            style: TextStyle(
+                                fontSize: 10, color: AppColors.textHint),
                           ),
                         ),
                       ],
@@ -155,7 +168,7 @@ class _SkripsiBotScreenState extends State<SkripsiBotScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
+          Text(
             'Saran pertanyaan:',
             style: TextStyle(
               fontSize: 11,
@@ -172,15 +185,17 @@ class _SkripsiBotScreenState extends State<SkripsiBotScreen> {
                       onTap: () => _send(p),
                       borderRadius: BorderRadius.circular(12),
                       child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 12, vertical: 8),
                         decoration: BoxDecoration(
                           color: AppColors.primary.withValues(alpha: 0.08),
                           borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: AppColors.primary.withValues(alpha: 0.3)),
+                          border: Border.all(
+                              color: AppColors.primary.withValues(alpha: 0.3)),
                         ),
                         child: Text(
                           p,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 12,
                             color: AppColors.primary,
                             fontWeight: FontWeight.w700,
@@ -198,8 +213,8 @@ class _SkripsiBotScreenState extends State<SkripsiBotScreen> {
   Widget _buildInput() {
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
-      decoration: const BoxDecoration(
-        color: Colors.white,
+      decoration: BoxDecoration(
+        color: AppColors.surface,
         border: Border(top: BorderSide(color: AppColors.divider)),
       ),
       child: SafeArea(
@@ -211,11 +226,12 @@ class _SkripsiBotScreenState extends State<SkripsiBotScreen> {
                 controller: _controller,
                 textInputAction: TextInputAction.send,
                 onSubmitted: (_) => _send(),
-                decoration: const InputDecoration(
+                decoration: InputDecoration(
                   hintText: 'Tanya apa saja...',
                   filled: true,
-                  fillColor: Color(0xFFF1F5F9),
-                  contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                  fillColor: AppColors.surfaceAlt,
+                  contentPadding:
+                      EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                 ),
               ),
             ),
@@ -228,7 +244,8 @@ class _SkripsiBotScreenState extends State<SkripsiBotScreen> {
                 onTap: _send,
                 child: const Padding(
                   padding: EdgeInsets.all(12),
-                  child: Icon(Icons.send_rounded, color: Colors.white, size: 20),
+                  child:
+                      Icon(Icons.send_rounded, color: Colors.white, size: 20),
                 ),
               ),
             ),

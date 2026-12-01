@@ -48,7 +48,8 @@ void main() {
 
       // ASSERT — semua tag dari item harus muncul di getAllTags
       for (final t in tagsFromItems) {
-        expect(tags.contains(t), isTrue, reason: 'Tag "$t" tidak muncul di getAllTags');
+        expect(tags.contains(t), isTrue,
+            reason: 'Tag "$t" tidak muncul di getAllTags');
       }
     });
   });
@@ -65,7 +66,8 @@ void main() {
       expect(results.length, equals(repo.getAll().length));
     });
 
-    test('search(query: "consumer") menemukan referensi dengan kata "consumer"', () {
+    test('search(query: "consumer") menemukan referensi dengan kata "consumer"',
+        () {
       // ARRANGE
       final repo = ReferenceRepository();
 

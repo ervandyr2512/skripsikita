@@ -12,6 +12,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:skripsikita/main.dart';
+import 'package:skripsikita/viewmodels/theme_viewmodel.dart';
 
 void main() {
   setUp(() {
@@ -25,7 +26,8 @@ void main() {
     // dari splash screen di-schedule. Lalu pumpAndSettle untuk menunggu
     // semua animation & timer selesai.
     await tester.runAsync(() async {
-      await tester.pumpWidget(const SkripsiKitaApp());
+      final themeVm = await ThemeViewModel.load();
+      await tester.pumpWidget(SkripsiKitaApp(themeViewModel: themeVm));
       await tester.pump(const Duration(milliseconds: 100));
     });
 

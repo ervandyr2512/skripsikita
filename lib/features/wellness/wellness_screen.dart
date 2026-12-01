@@ -29,7 +29,8 @@ class _WellnessScreenState extends State<WellnessScreen> {
     vm.logSelectedMood();
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
-        content: Text('Mood tercatat. Terima kasih sudah jujur dengan diri sendiri ❤️'),
+        content: Text(
+            'Mood tercatat. Terima kasih sudah jujur dengan diri sendiri ❤️'),
         backgroundColor: AppColors.success,
       ),
     );
@@ -63,7 +64,8 @@ class _WellnessScreenState extends State<WellnessScreen> {
                 Row(
                   children: [
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 10, vertical: 4),
                       decoration: BoxDecoration(
                         color: Colors.white.withValues(alpha: 0.2),
                         borderRadius: BorderRadius.circular(20),
@@ -122,20 +124,23 @@ class _WellnessScreenState extends State<WellnessScreen> {
                       gradient: AppColors.successGradient,
                       borderRadius: BorderRadius.circular(12),
                     ),
-                    child: const Icon(Icons.trending_up_rounded, color: Colors.white),
+                    child: const Icon(Icons.trending_up_rounded,
+                        color: Colors.white),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
+                        Text(
                           'Rata-rata mood 7 hari',
-                          style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                          style: TextStyle(
+                              fontSize: 12, color: AppColors.textSecondary),
                         ),
                         Text(
                           '${avg.toStringAsFixed(1)} / 5.0',
-                          style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
+                          style: const TextStyle(
+                              fontSize: 20, fontWeight: FontWeight.w800),
                         ),
                       ],
                     ),
@@ -163,7 +168,8 @@ class _WellnessScreenState extends State<WellnessScreen> {
               children: [
                 Row(
                   children: [
-                    const Icon(Icons.phone_in_talk_rounded, color: Colors.white),
+                    const Icon(Icons.phone_in_talk_rounded,
+                        color: Colors.white),
                     const SizedBox(width: 8),
                     const Text(
                       'Bantuan Profesional',
@@ -178,12 +184,14 @@ class _WellnessScreenState extends State<WellnessScreen> {
                 const SizedBox(height: 8),
                 const Text(
                   'Jika kamu merasa kewalahan, kamu tidak sendirian. Hubungi:',
-                  style: TextStyle(color: Colors.white, fontSize: 13, height: 1.5),
+                  style:
+                      TextStyle(color: Colors.white, fontSize: 13, height: 1.5),
                 ),
                 const SizedBox(height: 12),
                 _infoRow('📞', 'Hotline Kesehatan Mental', '119 ext. 8'),
                 const SizedBox(height: 6),
-                _infoRow('🏥', 'Konselor Kampus', 'Buka Senin-Jumat, 09:00-16:00'),
+                _infoRow(
+                    '🏥', 'Konselor Kampus', 'Buka Senin-Jumat, 09:00-16:00'),
                 const SizedBox(height: 6),
                 _infoRow('💬', 'Riliv Premium', 'Gratis untuk mahasiswa UC'),
               ],
@@ -266,8 +274,8 @@ class _WellnessTile extends StatelessWidget {
             isScrollControlled: true,
             backgroundColor: Colors.transparent,
             builder: (ctx) => Container(
-              decoration: const BoxDecoration(
-                color: Colors.white,
+              decoration: BoxDecoration(
+                color: AppColors.surface,
                 borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
               ),
               padding: const EdgeInsets.fromLTRB(24, 16, 24, 32),
@@ -286,12 +294,15 @@ class _WellnessTile extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 16),
-                  Center(child: Text(content['icon'], style: const TextStyle(fontSize: 56))),
+                  Center(
+                      child: Text(content['icon'],
+                          style: const TextStyle(fontSize: 56))),
                   const SizedBox(height: 12),
                   Center(
                     child: Text(
                       content['title'],
-                      style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
+                      style: const TextStyle(
+                          fontSize: 20, fontWeight: FontWeight.w800),
                     ),
                   ),
                   const SizedBox(height: 16),
@@ -304,7 +315,9 @@ class _WellnessTile extends StatelessWidget {
                     onPressed: () {
                       Navigator.pop(ctx);
                       ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('Sesi dimulai. Selamat menikmati! 🌿')),
+                        const SnackBar(
+                            content:
+                                Text('Sesi dimulai. Selamat menikmati! 🌿')),
                       );
                     },
                     child: const Text('Mulai Sesi'),
@@ -326,7 +339,9 @@ class _WellnessTile extends StatelessWidget {
                   color: AppColors.bg,
                   borderRadius: BorderRadius.circular(14),
                 ),
-                child: Center(child: Text(content['icon'], style: const TextStyle(fontSize: 28))),
+                child: Center(
+                    child: Text(content['icon'],
+                        style: const TextStyle(fontSize: 28))),
               ),
               const SizedBox(width: 14),
               Expanded(
@@ -334,14 +349,15 @@ class _WellnessTile extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 8, vertical: 2),
                       decoration: BoxDecoration(
                         color: AppColors.primary.withValues(alpha: 0.1),
                         borderRadius: BorderRadius.circular(6),
                       ),
                       child: Text(
                         content['category'],
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 9,
                           fontWeight: FontWeight.w800,
                           color: AppColors.primary,
@@ -351,23 +367,26 @@ class _WellnessTile extends StatelessWidget {
                     const SizedBox(height: 4),
                     Text(
                       content['title'],
-                      style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+                      style: const TextStyle(
+                          fontSize: 14, fontWeight: FontWeight.w700),
                     ),
                     const SizedBox(height: 2),
                     Row(
                       children: [
-                        const Icon(Icons.access_time_rounded, size: 11, color: AppColors.textHint),
+                        Icon(Icons.access_time_rounded,
+                            size: 11, color: AppColors.textHint),
                         const SizedBox(width: 4),
                         Text(
                           content['duration'],
-                          style: const TextStyle(fontSize: 11, color: AppColors.textHint),
+                          style: TextStyle(
+                              fontSize: 11, color: AppColors.textHint),
                         ),
                       ],
                     ),
                   ],
                 ),
               ),
-              const Icon(Icons.chevron_right_rounded, color: AppColors.textHint),
+              Icon(Icons.chevron_right_rounded, color: AppColors.textHint),
             ],
           ),
         ),

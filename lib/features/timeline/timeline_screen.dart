@@ -6,7 +6,11 @@ import 'package:provider/provider.dart';
 import '../../core/constants/app_constants.dart';
 import '../../models/models.dart';
 import '../../shared/widgets/gradient_card.dart';
+import '../../shared/widgets/target_defense_picker.dart';
+import '../../viewmodels/auth_viewmodel.dart';
+import '../../viewmodels/consultation_viewmodel.dart';
 import '../../viewmodels/timeline_viewmodel.dart';
+import '../bimbingan/consultation_detail_sheet.dart';
 
 class TimelineScreen extends StatefulWidget {
   const TimelineScreen({super.key});
@@ -15,9 +19,17 @@ class TimelineScreen extends StatefulWidget {
   State<TimelineScreen> createState() => _TimelineScreenState();
 }
 
-class _TimelineScreenState extends State<TimelineScreen> with SingleTickerProviderStateMixin {
+class _TimelineScreenState extends State<TimelineScreen>
+    with SingleTickerProviderStateMixin {
   late final TabController _tabController;
-  final List<String> _filters = ['Semua', 'BAB 1', 'BAB 2', 'BAB 3', 'BAB 4', 'BAB 5'];
+  final List<String> _filters = [
+    'Semua',
+    'BAB 1',
+    'BAB 2',
+    'BAB 3',
+    'BAB 4',
+    'BAB 5'
+  ];
   String _activeFilter = 'Semua';
 
   @override
@@ -52,6 +64,7 @@ class _TimelineScreenState extends State<TimelineScreen> with SingleTickerProvid
       ),
       body: Column(
         children: [
+          _buildTargetDefense(context),
           _buildProgressOverview(context, vm),
           const SizedBox(height: 12),
           SizedBox(
@@ -69,7 +82,7 @@ class _TimelineScreenState extends State<TimelineScreen> with SingleTickerProvid
                     label: Text(f),
                     selected: active,
                     onSelected: (_) => setState(() => _activeFilter = f),
-                    backgroundColor: Colors.white,
+                    backgroundColor: AppColors.surface,
                     selectedColor: AppColors.primary,
                     labelStyle: TextStyle(
                       color: active ? Colors.white : AppColors.textSecondary,
@@ -93,7 +106,8 @@ class _TimelineScreenState extends State<TimelineScreen> with SingleTickerProvid
                 ? const EmptyState(
                     icon: Icons.assignment_outlined,
                     title: 'Belum ada milestone',
-                    subtitle: 'Tambahkan milestone pertama untuk memulai perjalanan skripsimu.',
+                    subtitle:
+                        'Tambahkan milestone pertama untuk memulai perjalanan skripsimu.',
                   )
                 : ListView.separated(
                     padding: const EdgeInsets.all(20),
@@ -111,7 +125,36 @@ class _TimelineScreenState extends State<TimelineScreen> with SingleTickerProvid
         onPressed: () => context.push('/add-milestone'),
         backgroundColor: AppColors.primary,
         icon: const Icon(Icons.add_rounded, color: Colors.white),
-        label: const Text('Tambah', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
+        label: const Text('Tambah',
+            style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
+      ),
+    );
+  }
+
+  Widget _buildTargetDefense(BuildContext context) {
+    final user = context.watch<AuthViewModel>().user;
+    if (user == null) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
+      child: TargetDefenseDateTile(
+        date: user.targetDefenseDate,
+        showDaysLeft: true,
+        onTap: () async {
+          final picked =
+              await pickTargetDefenseDate(context, user.targetDefenseDate);
+          if (picked == null || !context.mounted) return;
+          context
+              .read<AuthViewModel>()
+              .updateProfile(targetDefenseDate: picked);
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                'Target sidang diubah ke ${DateFormat('d MMMM yyyy', 'id_ID').format(picked)}',
+              ),
+              backgroundColor: AppColors.success,
+            ),
+          );
+        },
       ),
     );
   }
@@ -134,16 +177,18 @@ class _TimelineScreenState extends State<TimelineScreen> with SingleTickerProvid
                       gradient: AppColors.primaryGradient,
                       borderRadius: BorderRadius.circular(10),
                     ),
-                    child: const Icon(Icons.insights_rounded, color: Colors.white, size: 18),
+                    child: const Icon(Icons.insights_rounded,
+                        color: Colors.white, size: 18),
                   ),
                   const SizedBox(width: 10),
                   const Expanded(
                     child: Text('Progres per BAB',
-                        style: TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
+                        style: TextStyle(
+                            fontWeight: FontWeight.w800, fontSize: 15)),
                   ),
                   Text(
                     '${(vm.overallProgress * 100).toStringAsFixed(0)}%',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontWeight: FontWeight.w800,
                       color: AppColors.primary,
                       fontSize: 18,
@@ -160,7 +205,7 @@ class _TimelineScreenState extends State<TimelineScreen> with SingleTickerProvid
                           width: 50,
                           child: Text(
                             e.key,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.w700,
                               color: AppColors.textSecondary,
@@ -190,7 +235,7 @@ class _TimelineScreenState extends State<TimelineScreen> with SingleTickerProvid
                           child: Text(
                             '${(e.value * 100).toStringAsFixed(0)}%',
                             textAlign: TextAlign.right,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 11,
                               fontWeight: FontWeight.w700,
                               color: AppColors.textSecondary,
@@ -236,7 +281,8 @@ class _MilestoneCard extends StatelessWidget {
               builder: (ctx) => AlertDialog(
                 title: const Text('Hapus milestone?'),
                 content: const Text('Milestone ini akan dihapus permanen.'),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16)),
                 actions: [
                   TextButton(
                     onPressed: () => Navigator.pop(ctx, false),
@@ -270,7 +316,8 @@ class _MilestoneCard extends StatelessWidget {
                 Row(
                   children: [
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 10, vertical: 4),
                       decoration: BoxDecoration(
                         color: milestone.statusColor.withValues(alpha: 0.12),
                         borderRadius: BorderRadius.circular(20),
@@ -286,7 +333,8 @@ class _MilestoneCard extends StatelessWidget {
                     ),
                     const SizedBox(width: 8),
                     if (milestone.priority == 1)
-                      const Icon(Icons.flag_rounded, size: 16, color: AppColors.danger),
+                      const Icon(Icons.flag_rounded,
+                          size: 16, color: AppColors.danger),
                     const Spacer(),
                     StatChip(
                       icon: isDone
@@ -314,21 +362,23 @@ class _MilestoneCard extends StatelessWidget {
                   milestone.description,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12,
                     color: AppColors.textSecondary,
                     height: 1.4,
                   ),
                 ),
+                _BimbinganLink(milestone: milestone),
                 const SizedBox(height: 12),
                 Row(
                   children: [
-                    const Icon(Icons.calendar_today_rounded,
+                    Icon(Icons.calendar_today_rounded,
                         size: 14, color: AppColors.textHint),
                     const SizedBox(width: 6),
                     Text(
-                      DateFormat('EEE, d MMM', 'id_ID').format(milestone.dueDate),
-                      style: const TextStyle(
+                      DateFormat('EEE, d MMM', 'id_ID')
+                          .format(milestone.dueDate),
+                      style: TextStyle(
                         fontSize: 12,
                         color: AppColors.textSecondary,
                         fontWeight: FontWeight.w600,
@@ -352,11 +402,15 @@ class _MilestoneCard extends StatelessWidget {
       color: Colors.transparent,
       child: InkWell(
         onTap: () {
-          final newStatus = isDone ? MilestoneStatus.todo : MilestoneStatus.done;
-          context.read<TimelineViewModel>().updateStatus(milestone.id, newStatus);
+          final newStatus =
+              isDone ? MilestoneStatus.todo : MilestoneStatus.done;
+          context
+              .read<TimelineViewModel>()
+              .updateStatus(milestone.id, newStatus);
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text(isDone ? 'Milestone dibatalkan' : 'Milestone selesai! 🎉'),
+              content: Text(
+                  isDone ? 'Milestone dibatalkan' : 'Milestone selesai! 🎉'),
               backgroundColor: isDone ? AppColors.warning : AppColors.success,
               duration: const Duration(milliseconds: 1500),
             ),
@@ -399,8 +453,8 @@ class _MilestoneCard extends StatelessWidget {
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       builder: (ctx) => Container(
-        decoration: const BoxDecoration(
-          color: Colors.white,
+        decoration: BoxDecoration(
+          color: AppColors.surface,
           borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
         ),
         padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
@@ -422,7 +476,8 @@ class _MilestoneCard extends StatelessWidget {
             Row(
               children: [
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                   decoration: BoxDecoration(
                     color: m.statusColor.withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(20),
@@ -440,16 +495,23 @@ class _MilestoneCard extends StatelessWidget {
             ),
             const SizedBox(height: 12),
             Text(m.title,
-                style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
+                style:
+                    const TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
             const SizedBox(height: 8),
             Text(m.description,
-                style: const TextStyle(color: AppColors.textSecondary, height: 1.5)),
+                style: TextStyle(color: AppColors.textSecondary, height: 1.5)),
             const SizedBox(height: 20),
             _detailRow(Icons.calendar_today_rounded, 'Tenggat',
                 DateFormat('EEEE, d MMMM yyyy', 'id_ID').format(m.dueDate)),
             const SizedBox(height: 8),
-            _detailRow(Icons.flag_rounded, 'Prioritas',
-                m.priority == 1 ? 'Tinggi' : m.priority == 2 ? 'Sedang' : 'Rendah'),
+            _detailRow(
+                Icons.flag_rounded,
+                'Prioritas',
+                m.priority == 1
+                    ? 'Tinggi'
+                    : m.priority == 2
+                        ? 'Sedang'
+                        : 'Rendah'),
             const SizedBox(height: 8),
             _detailRow(Icons.info_outline_rounded, 'Status', m.statusLabel),
             const SizedBox(height: 24),
@@ -469,10 +531,68 @@ class _MilestoneCard extends StatelessWidget {
         Icon(icon, size: 16, color: AppColors.textSecondary),
         const SizedBox(width: 12),
         Text('$label: ',
-            style: const TextStyle(color: AppColors.textSecondary, fontSize: 13)),
+            style: TextStyle(color: AppColors.textSecondary, fontSize: 13)),
         Text(value,
             style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
       ],
+    );
+  }
+}
+
+/// Rekomendasi UT #3: milestone menunjukkan sesi bimbingan terkait, sehingga
+/// pengguna yang mencari "tempat mencatat hasil bimbingan" di Timeline
+/// langsung diarahkan ke catatan yang tepat.
+class _BimbinganLink extends StatelessWidget {
+  final Milestone milestone;
+  const _BimbinganLink({required this.milestone});
+
+  @override
+  Widget build(BuildContext context) {
+    final sessions =
+        context.watch<ConsultationViewModel>().forMilestone(milestone.id);
+    final pending = sessions.where((c) => c.needsNotes).firstOrNull;
+    final withNotes = sessions
+        .where((c) => c.completed && (c.notes ?? '').isNotEmpty)
+        .toList();
+    if (pending == null && withNotes.isEmpty) return const SizedBox.shrink();
+
+    final color = pending != null ? AppColors.warning : AppColors.success;
+    final label = pending != null
+        ? 'Catat hasil bimbingan ${DateFormat('d MMM', 'id_ID').format(pending.scheduledAt)}'
+        : 'Catatan bimbingan (${withNotes.length})';
+    return Padding(
+      padding: const EdgeInsets.only(top: 10),
+      child: InkWell(
+        onTap: () =>
+            showConsultationDetail(context, pending ?? withNotes.first),
+        borderRadius: BorderRadius.circular(10),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+          decoration: BoxDecoration(
+            color: color.withValues(alpha: 0.12),
+            borderRadius: BorderRadius.circular(10),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                  pending != null
+                      ? Icons.edit_note_rounded
+                      : Icons.sticky_note_2_outlined,
+                  size: 16,
+                  color: color),
+              const SizedBox(width: 6),
+              Text(label,
+                  style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.textPrimary)),
+              const SizedBox(width: 2),
+              Icon(Icons.chevron_right_rounded, size: 16, color: color),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

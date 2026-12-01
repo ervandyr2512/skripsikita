@@ -26,7 +26,10 @@ class ReferenceRepository {
     }).toList();
   }
 
-  List<String> getAllTags() => ['Semua', ...{..._items.map((r) => r.tag)}];
+  List<String> getAllTags() => [
+        'Semua',
+        ...{..._items.map((r) => r.tag)}
+      ];
 
   // CREATE
   void add(ReferenceItem reference) {

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/constants/app_constants.dart';
+import '../../shared/widgets/feature_tour_overlay.dart';
 
 class MainShell extends StatelessWidget {
   final Widget child;
@@ -15,10 +16,20 @@ class MainShell extends StatelessWidget {
     _Tab(label: 'Beranda', icon: Icons.home_rounded, path: '/home'),
     _Tab(label: 'Timeline', icon: Icons.timeline_rounded, path: '/timeline'),
     _Tab(label: 'Bimbingan', icon: Icons.school_rounded, path: '/bimbingan'),
-    _Tab(label: 'Referensi', icon: Icons.menu_book_rounded, path: '/references'),
+    _Tab(
+        label: 'Referensi', icon: Icons.menu_book_rounded, path: '/references'),
     _Tab(label: 'Komunitas', icon: Icons.groups_rounded, path: '/squad'),
     _Tab(label: 'AI Bot', icon: Icons.smart_toy_rounded, path: '/skripsibot'),
   ];
+
+  static List<Color> get _tabColors => [
+        AppColors.primary,
+        AppColors.success,
+        AppColors.info,
+        AppColors.warning,
+        AppColors.accent,
+        const Color(0xFF8B5CF6),
+      ];
 
   int _calculateIndex(String location) {
     for (var i = 0; i < _tabs.length; i++) {
@@ -36,15 +47,16 @@ class MainShell extends StatelessWidget {
       body: child,
       bottomNavigationBar: Container(
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: AppColors.surface,
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withValues(alpha: 0.05),
+              color:
+                  Colors.black.withValues(alpha: AppColors.isDark ? 0.3 : 0.05),
               blurRadius: 12,
               offset: const Offset(0, -2),
             ),
           ],
-          border: const Border(top: BorderSide(color: AppColors.divider, width: 1)),
+          border: Border(top: BorderSide(color: AppColors.divider, width: 1)),
         ),
         child: SafeArea(
           top: false,
@@ -55,36 +67,51 @@ class MainShell extends StatelessWidget {
               children: List.generate(_tabs.length, (i) {
                 final tab = _tabs[i];
                 final active = i == currentIndex;
+                // Rekomendasi UT #11: tiap tab punya aksen warna sendiri.
+                final color = _tabColors[i];
                 return Expanded(
                   child: InkWell(
+                    key: TourTargets.tabs[i],
                     onTap: () => context.go(tab.path),
-                    borderRadius: BorderRadius.circular(10),
-                    child: AnimatedContainer(
-                      duration: const Duration(milliseconds: 200),
-                      padding: const EdgeInsets.symmetric(vertical: 6),
+                    borderRadius: BorderRadius.circular(12),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 5),
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           AnimatedContainer(
                             duration: const Duration(milliseconds: 200),
-                            padding: EdgeInsets.symmetric(horizontal: active ? 10 : 6, vertical: 4),
+                            padding: EdgeInsets.symmetric(
+                                horizontal: active ? 14 : 8, vertical: 4),
                             decoration: BoxDecoration(
-                              color: active ? AppColors.primary.withValues(alpha: 0.12) : Colors.transparent,
-                              borderRadius: BorderRadius.circular(10),
+                              color: active
+                                  ? color.withValues(alpha: 0.16)
+                                  : Colors.transparent,
+                              borderRadius: BorderRadius.circular(12),
                             ),
                             child: Icon(
                               tab.icon,
-                              color: active ? AppColors.primary : AppColors.textHint,
-                              size: 20,
+                              color: active
+                                  ? color
+                                  : color.withValues(alpha: 0.55),
+                              size: 23,
                             ),
                           ),
                           const SizedBox(height: 3),
-                          Text(
-                            tab.label,
-                            style: TextStyle(
-                              fontSize: 9,
-                              fontWeight: active ? FontWeight.w800 : FontWeight.w500,
-                              color: active ? AppColors.primary : AppColors.textHint,
+                          // Rekomendasi UT #10: label dari 9 pt menjadi 11 pt.
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              tab.label,
+                              maxLines: 1,
+                              style: TextStyle(
+                                fontSize: 11,
+                                fontWeight:
+                                    active ? FontWeight.w800 : FontWeight.w600,
+                                color: active
+                                    ? AppColors.textPrimary
+                                    : AppColors.textSecondary,
+                              ),
                             ),
                           ),
                         ],

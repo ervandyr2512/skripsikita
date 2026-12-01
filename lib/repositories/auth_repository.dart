@@ -82,6 +82,11 @@ class AuthRepository {
     _currentUser = null;
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool(_keyIsAuthenticated, false);
+    // Reset onboarding agar 4 halaman pengenalan tampil lagi setelah logout
+    // (berguna saat usability testing dengan beberapa partisipan).
+    await prefs.setBool(_keyHasOnboarded, false);
+    // Reset juga feature tour agar muncul lagi setelah login berikutnya.
+    await prefs.setBool(_keyHasSeenTour, false);
   }
 
   Future<void> restoreSession() async {
@@ -91,8 +96,13 @@ class AuthRepository {
     }
   }
 
-  void updateProfile({String? name, String? supervisor}) {
+  void updateProfile(
+      {String? name, String? supervisor, DateTime? targetDefenseDate}) {
     if (_currentUser == null) return;
+    if (targetDefenseDate != null) {
+      _currentUser =
+          _currentUser!.copyWith(targetDefenseDate: targetDefenseDate);
+    }
     if (name != null && name.isNotEmpty) {
       _currentUser = _currentUser!.copyWith(
         name: name,

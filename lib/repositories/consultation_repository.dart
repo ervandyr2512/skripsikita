@@ -14,13 +14,19 @@ class ConsultationRepository {
   // READ - All
   List<Consultation> getAll() => List.unmodifiable(_items);
 
-  List<Consultation> getUpcoming() =>
-      _items.where((c) => !c.completed).toList()
-        ..sort((a, b) => a.scheduledAt.compareTo(b.scheduledAt));
+  List<Consultation> getUpcoming() => _items.where((c) => !c.completed).toList()
+    ..sort((a, b) => a.scheduledAt.compareTo(b.scheduledAt));
 
-  List<Consultation> getPast() =>
-      _items.where((c) => c.completed).toList()
+  /// Sesi yang sudah lewat tetapi belum ada catatan hasilnya.
+  List<Consultation> getNeedsNotes() =>
+      getUpcoming().where((c) => c.needsNotes).toList();
+
+  List<Consultation> getByMilestone(String milestoneId) =>
+      _items.where((c) => c.milestoneId == milestoneId).toList()
         ..sort((a, b) => b.scheduledAt.compareTo(a.scheduledAt));
+
+  List<Consultation> getPast() => _items.where((c) => c.completed).toList()
+    ..sort((a, b) => b.scheduledAt.compareTo(a.scheduledAt));
 
   // CREATE
   void add(Consultation consultation) {

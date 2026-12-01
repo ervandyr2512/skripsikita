@@ -5,11 +5,50 @@ import 'package:flutter/foundation.dart';
 
 import '../models/reference_item.dart';
 import '../repositories/reference_repository.dart';
+import '../services/reference_metadata_service.dart';
 
 class ReferenceViewModel extends ChangeNotifier {
   final ReferenceRepository _repository;
+  final ReferenceMetadataService _metadataService;
 
-  ReferenceViewModel(this._repository);
+  ReferenceViewModel(this._repository,
+      {ReferenceMetadataService? metadataService})
+      : _metadataService = metadataService ?? const ReferenceMetadataService();
+
+  // ====== STATE: impor dari link/DOI ======
+  bool _isFetchingMetadata = false;
+  String? _metadataError;
+  ReferenceMetadata? _fetchedMetadata;
+
+  bool get isFetchingMetadata => _isFetchingMetadata;
+  String? get metadataError => _metadataError;
+  ReferenceMetadata? get fetchedMetadata => _fetchedMetadata;
+
+  /// Mengambil judul, penulis, tahun, jurnal, dan DOI dari link atau DOI.
+  Future<ReferenceMetadata?> fetchMetadata(String input) async {
+    _isFetchingMetadata = true;
+    _metadataError = null;
+    _fetchedMetadata = null;
+    notifyListeners();
+    try {
+      _fetchedMetadata = await _metadataService.fetch(input);
+    } on MetadataException catch (e) {
+      _metadataError = e.message;
+    } catch (_) {
+      _metadataError =
+          'Terjadi kesalahan saat mengambil data. Coba lagi atau isi manual.';
+    }
+    _isFetchingMetadata = false;
+    notifyListeners();
+    return _fetchedMetadata;
+  }
+
+  void clearMetadata() {
+    _fetchedMetadata = null;
+    _metadataError = null;
+    _isFetchingMetadata = false;
+    notifyListeners();
+  }
 
   // ====== STATE ======
   String _query = '';

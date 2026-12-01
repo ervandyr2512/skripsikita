@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/constants/app_constants.dart';
+import '../../shared/widgets/target_defense_picker.dart';
 import '../../viewmodels/auth_viewmodel.dart';
 
 class EditProfileScreen extends StatefulWidget {
@@ -18,6 +19,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _nameController;
   late final TextEditingController _supervisorController;
+  late DateTime _targetDefenseDate;
 
   @override
   void initState() {
@@ -25,6 +27,12 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     final user = context.read<AuthViewModel>().user!;
     _nameController = TextEditingController(text: user.name);
     _supervisorController = TextEditingController(text: user.supervisor);
+    _targetDefenseDate = user.targetDefenseDate;
+  }
+
+  Future<void> _pickDate() async {
+    final picked = await pickTargetDefenseDate(context, _targetDefenseDate);
+    if (picked != null) setState(() => _targetDefenseDate = picked);
   }
 
   @override
@@ -39,6 +47,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     context.read<AuthViewModel>().updateProfile(
           name: _nameController.text.trim(),
           supervisor: _supervisorController.text.trim(),
+          targetDefenseDate: _targetDefenseDate,
         );
     Navigator.of(context).pop(true);
     ScaffoldMessenger.of(context).showSnackBar(
@@ -68,16 +77,19 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                 decoration: BoxDecoration(
                   color: AppColors.info.withValues(alpha: 0.08),
                   borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: AppColors.info.withValues(alpha: 0.3)),
+                  border:
+                      Border.all(color: AppColors.info.withValues(alpha: 0.3)),
                 ),
-                child: const Row(
+                child: Row(
                   children: [
-                    Icon(Icons.info_outline_rounded, color: AppColors.info, size: 20),
+                    Icon(Icons.info_outline_rounded,
+                        color: AppColors.info, size: 20),
                     SizedBox(width: 12),
                     Expanded(
                       child: Text(
-                        'Halaman ini di-push dengan Navigator.push + MaterialPageRoute.',
-                        style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                        'Mengubah target sidang akan memperbarui hitung mundur di Beranda dan Timeline.',
+                        style: TextStyle(
+                            fontSize: 12, color: AppColors.textSecondary),
                       ),
                     ),
                   ],
@@ -104,9 +116,15 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                 decoration: const InputDecoration(
                   prefixIcon: Icon(Icons.school_outlined, size: 20),
                 ),
-                validator: (v) =>
-                    (v == null || v.trim().isEmpty) ? 'Pembimbing wajib diisi' : null,
+                validator: (v) => (v == null || v.trim().isEmpty)
+                    ? 'Pembimbing wajib diisi'
+                    : null,
               ),
+              const SizedBox(height: 16),
+              const Text('Target Sidang',
+                  style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
+              const SizedBox(height: 8),
+              TargetDefenseDateTile(date: _targetDefenseDate, onTap: _pickDate),
               const SizedBox(height: 32),
               ElevatedButton.icon(
                 onPressed: _save,

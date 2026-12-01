@@ -74,7 +74,8 @@ void main() {
       expect(vm.messages.last.fromBot, isTrue);
     });
 
-    test('sendMessage("halo") menghasilkan reply yang mengandung "halo"', () async {
+    test('sendMessage("halo") menghasilkan reply yang mengandung "halo"',
+        () async {
       // ARRANGE
       final vm = SkripsiBotViewModel(ChatRepository());
 
@@ -96,7 +97,8 @@ void main() {
       expect(vm.isTyping, isFalse);
     });
 
-    test('sendMessage memicu notifyListeners minimal 2x (user + bot)', () async {
+    test('sendMessage memicu notifyListeners minimal 2x (user + bot)',
+        () async {
       // ARRANGE
       final vm = SkripsiBotViewModel(ChatRepository());
       int notifyCount = 0;
