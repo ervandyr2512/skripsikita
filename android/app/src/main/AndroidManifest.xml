@@ -1,4 +1,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Dibutuhkan fitur tambah referensi dari link/DOI (Crossref & halaman jurnal)
+         pada build rilis. Build debug/profile sudah punya izin ini sendiri. -->
+    <uses-permission android:name="android.permission.INTERNET"/>
     <application
         android:label="skripsikita"
         android:name="${applicationName}"
