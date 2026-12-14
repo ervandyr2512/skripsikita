@@ -1,0 +1,20 @@
+rules_version = '2';
+
+// Aturan keamanan Cloud Storage SkripsiKita (Sprint 1, PB-06).
+// PDF artikel disimpan di users/{uid}/references/{refId}.pdf dan hanya bisa
+// dibaca atau diubah oleh pemiliknya. Unggahan dibatasi PDF maksimal 25 MB.
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /users/{uid}/references/{fileName} {
+      allow read, delete: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null
+        && request.auth.uid == uid
+        && request.resource.size < 25 * 1024 * 1024
+        && request.resource.contentType == 'application/pdf';
+    }
+
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

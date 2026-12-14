@@ -1,0 +1,27 @@
+rules_version = '2';
+
+// Aturan keamanan Cloud Firestore SkripsiKita (Sprint 1, PB-03).
+// Setiap mahasiswa hanya boleh membaca dan mengubah datanya sendiri:
+//   users/{uid}                  -> profil
+//   users/{uid}/milestones/{id}  -> milestone
+//   users/{uid}/references/{id}  -> referensi
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isOwner(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
+    match /users/{uid} {
+      allow read, write: if isOwner(uid);
+
+      match /{collection}/{docId} {
+        allow read, write: if isOwner(uid);
+      }
+    }
+
+    // Semua path lain ditolak.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
