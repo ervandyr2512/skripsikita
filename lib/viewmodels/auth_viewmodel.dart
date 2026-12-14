@@ -27,6 +27,10 @@ class AuthViewModel extends ChangeNotifier {
   bool get isLoading => _isLoading;
   String? get errorMessage => _errorMessage;
   UserProfile? get user => _repository.currentUser;
+
+  /// true jika akun dan data disimpan di Firebase (bukan mode demo).
+  bool get usesCloud => _repository.usesCloud;
+  bool get isEmailVerified => _repository.isEmailVerified;
   bool get hasSeenFeatureTour => _hasSeenFeatureTour;
   bool get shouldShowFeatureTour => _isAuthenticated && !_hasSeenFeatureTour;
 
@@ -57,11 +61,16 @@ class AuthViewModel extends ChangeNotifier {
     _errorMessage = null;
     notifyListeners();
 
-    final user = await _repository.login(email, password);
+    UserProfile? user;
+    try {
+      user = await _repository.login(email, password);
+    } on AuthFailure catch (e) {
+      _errorMessage = e.message;
+    }
     _isLoading = false;
 
     if (user == null) {
-      _errorMessage = 'Login gagal. Cek email & password kamu.';
+      _errorMessage ??= 'Login gagal. Cek email & password kamu.';
       notifyListeners();
       return false;
     }
@@ -84,19 +93,24 @@ class AuthViewModel extends ChangeNotifier {
     _errorMessage = null;
     notifyListeners();
 
-    final user = await _repository.register(
-      name: name,
-      email: email,
-      password: password,
-      nim: nim,
-      prodi: prodi,
-      semester: semester,
-      targetDefenseDate: targetDefenseDate,
-    );
+    UserProfile? user;
+    try {
+      user = await _repository.register(
+        name: name,
+        email: email,
+        password: password,
+        nim: nim,
+        prodi: prodi,
+        semester: semester,
+        targetDefenseDate: targetDefenseDate,
+      );
+    } on AuthFailure catch (e) {
+      _errorMessage = e.message;
+    }
 
     _isLoading = false;
     if (user == null) {
-      _errorMessage = 'Registrasi gagal.';
+      _errorMessage ??= 'Registrasi gagal.';
       notifyListeners();
       return false;
     }
@@ -112,6 +126,16 @@ class AuthViewModel extends ChangeNotifier {
     _hasCompletedOnboarding = false;
     _hasSeenFeatureTour = false;
     notifyListeners();
+  }
+
+  Future<void> resendVerificationEmail() =>
+      _repository.resendVerificationEmail();
+
+  /// Memeriksa ulang apakah email sudah diverifikasi (setelah link diklik).
+  Future<bool> refreshEmailVerified() async {
+    final ok = await _repository.reloadEmailVerified();
+    notifyListeners();
+    return ok;
   }
 
   void updateProfile(

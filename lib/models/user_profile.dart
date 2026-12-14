@@ -22,6 +22,10 @@ class UserProfile {
     this.avatarSeed = 'R',
   });
 
+  /// Nama pembimbing untuk ditampilkan; akun baru belum mengisinya.
+  String get supervisorLabel =>
+      supervisor.trim().isEmpty ? 'Pembimbing belum diisi' : supervisor;
+
   factory UserProfile.demo() => UserProfile(
         name: 'Rina Pratiwi',
         email: 'rina.pratiwi@student.uc.ac.id',

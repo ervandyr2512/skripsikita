@@ -61,26 +61,36 @@ class _RegisterScreenState extends State<RegisterScreen> {
     }
 
     setState(() => _isLoading = true);
-    final ok = await context.read<AuthViewModel>().register(
-          name: _nameController.text.trim(),
-          email: _emailController.text.trim(),
-          password: _passwordController.text,
-          nim: _nimController.text.trim(),
-          prodi: _selectedProdi,
-          semester: _semester,
-          targetDefenseDate: _targetDefenseDate,
-        );
+    final vm = context.read<AuthViewModel>();
+    final ok = await vm.register(
+      name: _nameController.text.trim(),
+      email: _emailController.text.trim(),
+      password: _passwordController.text,
+      nim: _nimController.text.trim(),
+      prodi: _selectedProdi,
+      semester: _semester,
+      targetDefenseDate: _targetDefenseDate,
+    );
 
     if (!mounted) return;
     setState(() => _isLoading = false);
     if (ok) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Selamat datang di SkripsiKita! 🎉'),
+        SnackBar(
+          content: Text(vm.usesCloud
+              ? 'Selamat datang di SkripsiKita! 🎉 Cek email kamu untuk verifikasi akun.'
+              : 'Selamat datang di SkripsiKita! 🎉'),
           backgroundColor: AppColors.success,
         ),
       );
       context.go('/home');
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(vm.errorMessage ?? 'Registrasi gagal. Coba lagi.'),
+          backgroundColor: AppColors.danger,
+        ),
+      );
     }
   }
 

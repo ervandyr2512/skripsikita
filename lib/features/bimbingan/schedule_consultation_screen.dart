@@ -65,7 +65,7 @@ class _ScheduleConsultationScreenState
       scheduledAt: dt,
       durationMinutes: _duration,
       agenda: _agendaController.text.trim(),
-      supervisorName: context.read<AuthViewModel>().user!.supervisor,
+      supervisorName: context.read<AuthViewModel>().user!.supervisorLabel,
       milestoneId: _milestoneId,
     );
     context.read<ConsultationViewModel>().scheduleConsultation(c);

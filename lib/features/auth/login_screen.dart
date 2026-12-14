@@ -14,27 +14,38 @@ class LoginScreen extends StatefulWidget {
 
 class _LoginScreenState extends State<LoginScreen> {
   final _formKey = GlobalKey<FormState>();
-  final _emailController =
-      TextEditingController(text: 'rina.pratiwi@student.uc.ac.id');
-  final _passwordController = TextEditingController(text: 'password123');
+  final _emailController = TextEditingController();
+  final _passwordController = TextEditingController();
   bool _obscurePassword = true;
   bool _isLoading = false;
+
+  @override
+  void initState() {
+    super.initState();
+    // Akun contoh hanya diisikan pada mode demo (tanpa Firebase).
+    if (!context.read<AuthViewModel>().usesCloud) {
+      _emailController.text = 'rina.pratiwi@student.uc.ac.id';
+      _passwordController.text = 'password123';
+    }
+  }
 
   Future<void> _login() async {
     if (!_formKey.currentState!.validate()) return;
     setState(() => _isLoading = true);
-    final ok = await context.read<AuthViewModel>().login(
-          _emailController.text.trim(),
-          _passwordController.text,
-        );
+    final vm = context.read<AuthViewModel>();
+    final ok = await vm.login(
+      _emailController.text.trim(),
+      _passwordController.text,
+    );
     if (!mounted) return;
     setState(() => _isLoading = false);
     if (ok) {
       context.go('/home');
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Login gagal. Cek email & password kamu.'),
+        SnackBar(
+          content: Text(
+              vm.errorMessage ?? 'Login gagal. Cek email & password kamu.'),
           backgroundColor: AppColors.danger,
         ),
       );

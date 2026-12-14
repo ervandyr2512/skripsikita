@@ -19,6 +19,10 @@ class ReferenceItem {
   String? doi;
   String? url;
 
+  // Terisi setelah PDF diunggah ke Cloud Storage.
+  String? fileUrl;
+  String? storagePath;
+
   ReferenceItem({
     required this.id,
     required this.title,
@@ -34,6 +38,8 @@ class ReferenceItem {
     this.pages,
     this.doi,
     this.url,
+    this.fileUrl,
+    this.storagePath,
   });
 
   bool get hasFile => fileName.isNotEmpty;

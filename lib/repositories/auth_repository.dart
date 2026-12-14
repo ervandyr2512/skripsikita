@@ -1,11 +1,22 @@
 // REPOSITORY: AuthRepository
 // Bertanggung jawab atas operasi terkait autentikasi & profil user.
-// Saat ini menggunakan in-memory + SharedPreferences sebagai backing store.
-// Bisa di-swap ke API backend nanti tanpa mengubah ViewModel.
+// Implementasi dasar ini adalah mode demo: in-memory + SharedPreferences.
+// Versi Firebase ada di firebase/firebase_auth_repository.dart dan memakai
+// API yang sama, sehingga AuthViewModel tidak perlu diubah saat backend diganti.
 
+import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/user_profile.dart';
+
+/// Kegagalan login/daftar dengan pesan yang siap ditampilkan ke pengguna.
+class AuthFailure implements Exception {
+  final String message;
+  const AuthFailure(this.message);
+
+  @override
+  String toString() => message;
+}
 
 class AuthRepository {
   static const _keyIsAuthenticated = 'is_authenticated';
@@ -16,6 +27,17 @@ class AuthRepository {
   UserProfile? _currentUser;
 
   UserProfile? get currentUser => _currentUser;
+
+  /// true jika data akun disimpan di cloud (Firebase).
+  bool get usesCloud => false;
+
+  /// Mode demo tidak memerlukan verifikasi email.
+  bool get isEmailVerified => true;
+
+  Future<void> resendVerificationEmail() async {}
+
+  /// Memuat ulang status verifikasi email dari server.
+  Future<bool> reloadEmailVerified() async => isEmailVerified;
 
   Future<bool> isAuthenticated() async {
     final prefs = await SharedPreferences.getInstance();
@@ -80,12 +102,16 @@ class AuthRepository {
 
   Future<void> logout() async {
     _currentUser = null;
+    await resetLocalFlags();
+  }
+
+  /// Menghapus status sesi lokal. Onboarding dan feature tour ikut di-reset
+  /// agar tampil lagi untuk partisipan usability testing berikutnya.
+  @protected
+  Future<void> resetLocalFlags() async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool(_keyIsAuthenticated, false);
-    // Reset onboarding agar 4 halaman pengenalan tampil lagi setelah logout
-    // (berguna saat usability testing dengan beberapa partisipan).
     await prefs.setBool(_keyHasOnboarded, false);
-    // Reset juga feature tour agar muncul lagi setelah login berikutnya.
     await prefs.setBool(_keyHasSeenTour, false);
   }
 
@@ -99,18 +125,25 @@ class AuthRepository {
   void updateProfile(
       {String? name, String? supervisor, DateTime? targetDefenseDate}) {
     if (_currentUser == null) return;
+    _currentUser = applyProfileChanges(_currentUser!,
+        name: name,
+        supervisor: supervisor,
+        targetDefenseDate: targetDefenseDate);
+  }
+
+  @protected
+  UserProfile applyProfileChanges(UserProfile user,
+      {String? name, String? supervisor, DateTime? targetDefenseDate}) {
+    var u = user;
     if (targetDefenseDate != null) {
-      _currentUser =
-          _currentUser!.copyWith(targetDefenseDate: targetDefenseDate);
+      u = u.copyWith(targetDefenseDate: targetDefenseDate);
     }
     if (name != null && name.isNotEmpty) {
-      _currentUser = _currentUser!.copyWith(
-        name: name,
-        avatarSeed: name[0].toUpperCase(),
-      );
+      u = u.copyWith(name: name, avatarSeed: name[0].toUpperCase());
     }
     if (supervisor != null && supervisor.isNotEmpty) {
-      _currentUser = _currentUser!.copyWith(supervisor: supervisor);
+      u = u.copyWith(supervisor: supervisor);
     }
+    return u;
   }
 }

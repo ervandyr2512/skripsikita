@@ -119,7 +119,7 @@ class _BimbinganScreenState extends State<BimbinganScreen>
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    user.supervisor,
+                    user.supervisorLabel,
                     style: const TextStyle(
                       color: Colors.white,
                       fontWeight: FontWeight.w800,

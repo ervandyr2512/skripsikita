@@ -87,6 +87,10 @@ class ProfileScreen extends StatelessWidget {
               ],
             ),
           ),
+          if (authVm.usesCloud && !authVm.isEmailVerified) ...[
+            const SizedBox(height: 16),
+            const _EmailVerificationCard(),
+          ],
           const SizedBox(height: 20),
           Card(
             child: Padding(
@@ -101,8 +105,8 @@ class ProfileScreen extends StatelessWidget {
                   const SizedBox(height: 12),
                   _statRow(Icons.badge_outlined, 'NIM', user.nim),
                   const Divider(height: 16),
-                  _statRow(
-                      Icons.school_outlined, 'Pembimbing', user.supervisor),
+                  _statRow(Icons.school_outlined, 'Pembimbing',
+                      user.supervisorLabel),
                   const Divider(height: 16),
                   _statRow(
                       Icons.calendar_today_outlined,
@@ -378,6 +382,72 @@ class ProfileScreen extends StatelessWidget {
           style: TextStyle(height: 1.5),
         ),
       ],
+    );
+  }
+}
+
+/// Muncul di Profil selama email akun cloud belum diverifikasi.
+class _EmailVerificationCard extends StatelessWidget {
+  const _EmailVerificationCard();
+
+  @override
+  Widget build(BuildContext context) {
+    final vm = context.read<AuthViewModel>();
+    final messenger = ScaffoldMessenger.of(context);
+    return Card(
+      color: AppColors.warning.withValues(alpha: 0.08),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(20),
+        side: BorderSide(color: AppColors.warning.withValues(alpha: 0.4)),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Row(
+              children: [
+                Icon(Icons.mark_email_unread_outlined,
+                    color: AppColors.warning),
+                SizedBox(width: 10),
+                Expanded(
+                  child: Text('Email belum diverifikasi',
+                      style:
+                          TextStyle(fontWeight: FontWeight.w800, fontSize: 14)),
+                ),
+              ],
+            ),
+            const SizedBox(height: 6),
+            const Text(
+                'Buka link verifikasi yang kami kirim ke email kamu, lalu ketuk "Sudah verifikasi".',
+                style: TextStyle(fontSize: 12.5)),
+            const SizedBox(height: 10),
+            Wrap(
+              spacing: 8,
+              children: [
+                OutlinedButton(
+                  onPressed: () async {
+                    await vm.resendVerificationEmail();
+                    messenger.showSnackBar(const SnackBar(
+                        content: Text('Email verifikasi dikirim ulang.')));
+                  },
+                  child: const Text('Kirim ulang'),
+                ),
+                TextButton(
+                  onPressed: () async {
+                    final ok = await vm.refreshEmailVerified();
+                    messenger.showSnackBar(SnackBar(
+                        content: Text(ok
+                            ? 'Email sudah terverifikasi ✅'
+                            : 'Email belum terverifikasi.')));
+                  },
+                  child: const Text('Sudah verifikasi'),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
