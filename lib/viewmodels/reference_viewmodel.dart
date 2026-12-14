@@ -13,7 +13,15 @@ class ReferenceViewModel extends ChangeNotifier {
 
   ReferenceViewModel(this._repository,
       {ReferenceMetadataService? metadataService})
-      : _metadataService = metadataService ?? const ReferenceMetadataService();
+      : _metadataService = metadataService ?? const ReferenceMetadataService() {
+    _repository.addListener(notifyListeners);
+  }
+
+  @override
+  void dispose() {
+    _repository.removeListener(notifyListeners);
+    super.dispose();
+  }
 
   // ====== STATE: impor dari link/DOI ======
   bool _isFetchingMetadata = false;
@@ -81,6 +89,14 @@ class ReferenceViewModel extends ChangeNotifier {
   void addReference(ReferenceItem reference) {
     _repository.add(reference);
     notifyListeners();
+  }
+
+  /// Menyimpan PDF artikel untuk referensi yang sudah ditambahkan.
+  Future<bool> attachPdf(String id,
+      {required String fileName, required String path}) async {
+    final ok = await _repository.attachPdf(id, fileName: fileName, path: path);
+    notifyListeners();
+    return ok;
   }
 
   void toggleStar(String id) {

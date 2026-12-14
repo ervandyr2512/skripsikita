@@ -2,8 +2,10 @@
 // Dua cara menambah referensi:
 //   1. Dari Link / DOI (default): tempel link, data artikel terisi otomatis,
 //      pengguna cukup memilih BAB.
-//   2. Unggah PDF: isi data manual seperti sebelumnya.
+//   2. Unggah PDF: pilih berkas PDF dari perangkat, lalu isi data manual.
+//      Pada mode cloud, PDF diunggah ke Cloud Storage saat disimpan.
 
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
@@ -41,6 +43,10 @@ class _AddReferenceScreenState extends State<AddReferenceScreen> {
   bool _manual = false; // isi manual setelah impor gagal
   bool _hasFile = false;
   String _fileName = '';
+  String? _filePath;
+  bool _saving = false;
+
+  static const _maxPdfBytes = 25 * 1024 * 1024;
   ReferenceMetadata? _meta;
 
   static const _tagOptions = [
@@ -126,21 +132,42 @@ class _AddReferenceScreenState extends State<AddReferenceScreen> {
     });
   }
 
-  void _simulateUpload() {
+  Future<void> _pickPdf() async {
+    final List<PlatformFile> files;
+    try {
+      files = await FilePicker.pickFiles(
+        type: FileType.custom,
+        allowedExtensions: const ['pdf'],
+      );
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Tidak bisa membuka pemilih file.')),
+      );
+      return;
+    }
+    if (!mounted || files.isEmpty) return;
+    final file = files.first;
+    final size = await file.length();
+    if (!mounted) return;
+    if (size != null && size > _maxPdfBytes) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Ukuran file melebihi 25 MB'),
+          backgroundColor: AppColors.warning,
+        ),
+      );
+      return;
+    }
     setState(() {
       _hasFile = true;
-      _fileName = 'jurnal_${DateTime.now().millisecondsSinceEpoch}.pdf';
+      _fileName = file.name;
+      _filePath = file.path;
     });
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('File berhasil diunggah ✅'),
-        backgroundColor: AppColors.success,
-        duration: Duration(milliseconds: 1500),
-      ),
-    );
   }
 
-  void _save() {
+  Future<void> _save() async {
+    if (_saving) return;
     final isLink = _source == _Source.link;
     if (isLink && _meta == null && !_manual) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -184,11 +211,22 @@ class _AddReferenceScreenState extends State<AddReferenceScreen> {
       pages: isLink ? _meta?.pages : null,
       url: isLink ? (_meta?.url ?? opt(_urlController)) : null,
     );
-    context.read<ReferenceViewModel>().addReference(ref);
-    ScaffoldMessenger.of(context).showSnackBar(
+    final vm = context.read<ReferenceViewModel>();
+    final messenger = ScaffoldMessenger.of(context);
+    vm.addReference(ref);
+    var pdfOk = true;
+    if (!isLink && _filePath != null) {
+      setState(() => _saving = true);
+      pdfOk = await vm.attachPdf(ref.id, fileName: _fileName, path: _filePath!);
+      if (!mounted) return;
+      setState(() => _saving = false);
+    }
+    messenger.showSnackBar(
       SnackBar(
-        content: Text('Referensi tersimpan di ${ref.tag}! 📚'),
-        backgroundColor: AppColors.success,
+        content: Text(pdfOk
+            ? 'Referensi tersimpan di ${ref.tag}! 📚'
+            : 'Referensi tersimpan, tetapi PDF gagal diunggah. Coba lagi nanti.'),
+        backgroundColor: pdfOk ? AppColors.success : AppColors.warning,
       ),
     );
     context.pop();
@@ -284,11 +322,20 @@ class _AddReferenceScreenState extends State<AddReferenceScreen> {
                 ),
                 const SizedBox(height: 24),
                 ElevatedButton.icon(
-                  onPressed: _save,
-                  icon: const Icon(Icons.save_rounded, color: Colors.white),
-                  label: Text(_selectedTag == null
-                      ? 'Simpan Referensi'
-                      : 'Simpan ke $_selectedTag'),
+                  onPressed: _saving ? null : _save,
+                  icon: _saving
+                      ? const SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(
+                              strokeWidth: 2, color: Colors.white),
+                        )
+                      : const Icon(Icons.save_rounded, color: Colors.white),
+                  label: Text(_saving
+                      ? 'Mengunggah PDF...'
+                      : _selectedTag == null
+                          ? 'Simpan Referensi'
+                          : 'Simpan ke $_selectedTag'),
                 ),
               ],
             ],
@@ -738,7 +785,7 @@ class _AddReferenceScreenState extends State<AddReferenceScreen> {
           SizedBox(
             width: double.infinity,
             child: ElevatedButton.icon(
-              onPressed: _simulateUpload,
+              onPressed: _pickPdf,
               icon: const Icon(Icons.upload_file_rounded,
                   color: Colors.white, size: 20),
               label: const Text('Pilih File PDF'),
@@ -777,7 +824,7 @@ class _AddReferenceScreenState extends State<AddReferenceScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text('File berhasil diunggah',
+                const Text('File PDF dipilih',
                     style:
                         TextStyle(fontWeight: FontWeight.w800, fontSize: 14)),
                 const SizedBox(height: 2),
@@ -788,7 +835,7 @@ class _AddReferenceScreenState extends State<AddReferenceScreen> {
               ],
             ),
           ),
-          TextButton(onPressed: _simulateUpload, child: const Text('Ganti')),
+          TextButton(onPressed: _pickPdf, child: const Text('Ganti')),
         ],
       ),
     );

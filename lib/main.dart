@@ -4,19 +4,29 @@
 //   2. ViewModels diinject sebagai ChangeNotifierProvider yang
 //      mengonsumsi Repository dari atas
 // View kemudian membaca ViewModel via Consumer / context.watch.
+//
+// Sprint 1: jika Firebase sudah dikonfigurasi, Auth, Milestone, dan Referensi
+// memakai Firebase. Jika belum, semua repository memakai data contoh lokal.
 
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:provider/provider.dart';
+import 'package:provider/single_child_widget.dart';
 
+import 'core/backend/app_backend.dart';
 import 'core/router/app_router.dart';
 import 'core/theme/app_theme.dart';
 import 'repositories/auth_repository.dart';
 import 'repositories/chat_repository.dart';
 import 'repositories/consultation_repository.dart';
+import 'repositories/firebase/firebase_auth_repository.dart';
+import 'repositories/firebase/firestore_milestone_repository.dart';
+import 'repositories/firebase/firestore_reference_repository.dart';
 import 'repositories/milestone_repository.dart';
 import 'repositories/reference_repository.dart';
 import 'repositories/squad_repository.dart';
@@ -37,23 +47,56 @@ void main() async {
   // Mode tampilan dibaca lebih dulu agar tidak berkedip terang -> gelap.
   final themeVm = await ThemeViewModel.load();
 
-  runApp(SkripsiKitaApp(themeViewModel: themeVm));
+  final cloud = await AppBackend.init();
+
+  runApp(SkripsiKitaApp(themeViewModel: themeVm, cloud: cloud));
 }
 
 class SkripsiKitaApp extends StatelessWidget {
   final ThemeViewModel themeViewModel;
-  const SkripsiKitaApp({super.key, required this.themeViewModel});
+
+  /// true jika data disimpan di Firebase; false untuk mode demo lokal.
+  final bool cloud;
+
+  const SkripsiKitaApp(
+      {super.key, required this.themeViewModel, this.cloud = false});
+
+  List<SingleChildWidget> _dataRepositories() {
+    if (!cloud) {
+      return [
+        Provider<AuthRepository>(create: (_) => AuthRepository()),
+        Provider<MilestoneRepository>(create: (_) => MilestoneRepository()),
+        Provider<ReferenceRepository>(create: (_) => ReferenceRepository()),
+      ];
+    }
+    // Repository cloud mengikuti akun yang sedang masuk lewat uidChanges.
+    Stream<String?> uidChanges(BuildContext ctx) =>
+        (ctx.read<AuthRepository>() as FirebaseAuthRepository).uidChanges;
+    return [
+      Provider<AuthRepository>(create: (_) => FirebaseAuthRepository()),
+      Provider<MilestoneRepository>(
+        create: (ctx) => FirestoreMilestoneRepository(
+            FirebaseFirestore.instance, uidChanges(ctx)),
+        dispose: (_, repo) => repo.dispose(),
+      ),
+      Provider<ReferenceRepository>(
+        create: (ctx) => FirestoreReferenceRepository(
+            FirebaseFirestore.instance,
+            FirebaseStorage.instance,
+            uidChanges(ctx)),
+        dispose: (_, repo) => repo.dispose(),
+      ),
+    ];
+  }
 
   @override
   Widget build(BuildContext context) {
     return MultiProvider(
       providers: [
         // ===== REPOSITORIES =====
-        // Repositories adalah singleton biasa, tidak perlu notify listener.
-        Provider(create: (_) => AuthRepository()),
-        Provider(create: (_) => MilestoneRepository()),
+        ..._dataRepositories(),
+        // Item Sprint 2 (bimbingan, squad, mood) masih memakai data lokal.
         Provider(create: (_) => ConsultationRepository()),
-        Provider(create: (_) => ReferenceRepository()),
         Provider(create: (_) => SquadRepository()),
         Provider(create: (_) => WellnessRepository()),
         Provider(create: (_) => ChatRepository()),
