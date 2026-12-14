@@ -195,14 +195,47 @@ flutter run
 flutter build apk --debug
 ```
 
-### Akun Demo
+### Mode Demo vs Mode Cloud
 
-Form login sudah otomatis terisi data demo:
+Aplikasi memilih sumber data saat start (`lib/core/backend/app_backend.dart`):
 
-- **Email:** `rina.pratiwi@student.uc.ac.id`
-- **Password:** `password123`
+- **Mode cloud (Firebase):** aktif jika `lib/firebase_options.dart` sudah dibuat oleh `flutterfire configure`. Akun memakai Firebase Authentication, sedangkan milestone dan referensi tersimpan di Cloud Firestore. PDF artikel disimpan di Cloud Storage.
+- **Mode demo:** aktif jika Firebase belum dikonfigurasi, atau jika aplikasi dijalankan dengan `flutter run --dart-define=SKRIPSIKITA_DEMO=true`. Semua data memakai data contoh lokal. Form login terisi akun demo:
+  - **Email:** `rina.pratiwi@student.uc.ac.id`
+  - **Password:** `password123`
 
-Atau gunakan halaman **Daftar Akun** untuk membuat persona kamu sendiri (data tetap di in-memory).
+### Menyiapkan Firebase (sekali saja)
+
+1. Buat proyek di [Firebase Console](https://console.firebase.google.com/), lalu aktifkan:
+   - **Authentication** → Sign-in method → **Email/Password**
+   - **Firestore Database** (mode produksi)
+   - **Storage**
+2. Pasang CLI dan login dengan akun Google pemilik proyek:
+   ```bash
+   npm install -g firebase-tools
+   dart pub global activate flutterfire_cli
+   firebase login
+   ```
+3. Hubungkan aplikasi ke proyek. Perintah ini membuat `lib/firebase_options.dart` untuk Android dan iOS:
+   ```bash
+   flutterfire configure --platforms=android,ios
+   ```
+4. Terapkan aturan keamanan (`firestore.rules`, `storage.rules`):
+   ```bash
+   firebase use --add
+   firebase deploy --only firestore:rules,storage
+   ```
+
+Struktur data:
+
+| Lokasi | Isi |
+|---|---|
+| `users/{uid}` | Profil mahasiswa (nama, NIM, prodi, pembimbing, target sidang) |
+| `users/{uid}/milestones/{id}` | Milestone per BAB |
+| `users/{uid}/references/{id}` | Referensi beserta metadata DOI |
+| Storage `users/{uid}/references/{id}.pdf` | Berkas PDF artikel (maks. 25 MB) |
+
+Aturan keamanan hanya mengizinkan pemilik akun membaca dan mengubah datanya sendiri.
 
 ---
 
@@ -231,6 +264,13 @@ Atau gunakan halaman **Daftar Akun** untuk membuat persona kamu sendiri (data te
 | `google_fonts` | ^6.2.1 | Typography (Plus Jakarta Sans) |
 | `flutter_localizations` | sdk | Lokalisasi widget Material |
 | `uuid` | ^4.5.1 | Generate unique ID untuk entity baru |
+| `firebase_core` | ^5.1.0 | Inisialisasi Firebase |
+| `firebase_auth` | ^7.0.1 | Daftar, masuk, dan verifikasi email |
+| `cloud_firestore` | ^7.1.0 | Penyimpanan milestone, referensi, dan profil (dengan cache offline) |
+| `firebase_storage` | ^14.0.1 | Penyimpanan PDF artikel |
+| `file_picker` | ^13.6.3 | Memilih PDF dari perangkat |
+
+Paket uji: `fake_cloud_firestore`, `firebase_auth_mocks`, `firebase_storage_mocks`, dan `mock_exceptions` dipakai agar repository Firebase bisa diuji tanpa server.
 
 ---
 
