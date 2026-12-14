@@ -9,7 +9,16 @@ import '../repositories/milestone_repository.dart';
 class TimelineViewModel extends ChangeNotifier {
   final MilestoneRepository _repository;
 
-  TimelineViewModel(this._repository);
+  TimelineViewModel(this._repository) {
+    // Data bisa berubah dari luar (snapshot Firestore, perangkat lain).
+    _repository.addListener(notifyListeners);
+  }
+
+  @override
+  void dispose() {
+    _repository.removeListener(notifyListeners);
+    super.dispose();
+  }
 
   // ====== STATE ======
   String _filterChapter = 'Semua';

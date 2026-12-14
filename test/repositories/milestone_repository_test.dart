@@ -154,7 +154,10 @@ void main() {
     test('updateStatus() mengubah status milestone existing', () {
       // ARRANGE
       final repo = MilestoneRepository();
-      final milestone = repo.getAll().first;
+      // Pakai milestone yang tenggatnya belum lewat; milestone yang sudah
+      // lewat tenggat otomatis berstatus overdue (lihat test di bawah).
+      final milestone =
+          repo.getAll().firstWhere((m) => m.dueDate.isAfter(DateTime.now()));
       final originalStatus = milestone.status;
 
       // ACT

@@ -24,6 +24,22 @@ class Milestone {
     this.priority = 2,
   });
 
+  /// Menyesuaikan status dengan tanggal hari ini:
+  /// - belum selesai dan tenggatnya sudah lewat -> "lewat tenggat";
+  /// - berstatus "lewat tenggat" tetapi tenggatnya dimundurkan -> "belum mulai".
+  /// Milestone yang tenggatnya hari ini belum dianggap terlambat.
+  void refreshOverdue([DateTime? now]) {
+    final today = DateUtils.dateOnly(now ?? DateTime.now());
+    final pastDue = DateUtils.dateOnly(dueDate).isBefore(today);
+    if (pastDue &&
+        (status == MilestoneStatus.todo ||
+            status == MilestoneStatus.inProgress)) {
+      status = MilestoneStatus.overdue;
+    } else if (!pastDue && status == MilestoneStatus.overdue) {
+      status = MilestoneStatus.todo;
+    }
+  }
+
   Color get statusColor {
     switch (status) {
       case MilestoneStatus.done:
