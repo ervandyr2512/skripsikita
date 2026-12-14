@@ -1,6 +1,8 @@
 // MAIN ENTRY POINT
 // Setup MultiProvider:
-//   1. Repositories diinject sebagai Provider biasa
+//   1. Repositories diinject sebagai Provider biasa; Milestone dan Referensi
+//      memakai ChangeNotifierProvider karena repository-nya memberi tahu
+//      ViewModel saat data cloud berubah (dibuang otomatis saat app ditutup)
 //   2. ViewModels diinject sebagai ChangeNotifierProvider yang
 //      mengonsumsi Repository dari atas
 // View kemudian membaca ViewModel via Consumer / context.watch.
@@ -65,8 +67,10 @@ class SkripsiKitaApp extends StatelessWidget {
     if (!cloud) {
       return [
         Provider<AuthRepository>(create: (_) => AuthRepository()),
-        Provider<MilestoneRepository>(create: (_) => MilestoneRepository()),
-        Provider<ReferenceRepository>(create: (_) => ReferenceRepository()),
+        ChangeNotifierProvider<MilestoneRepository>(
+            create: (_) => MilestoneRepository()),
+        ChangeNotifierProvider<ReferenceRepository>(
+            create: (_) => ReferenceRepository()),
       ];
     }
     // Repository cloud mengikuti akun yang sedang masuk lewat uidChanges.
@@ -74,17 +78,15 @@ class SkripsiKitaApp extends StatelessWidget {
         (ctx.read<AuthRepository>() as FirebaseAuthRepository).uidChanges;
     return [
       Provider<AuthRepository>(create: (_) => FirebaseAuthRepository()),
-      Provider<MilestoneRepository>(
+      ChangeNotifierProvider<MilestoneRepository>(
         create: (ctx) => FirestoreMilestoneRepository(
             FirebaseFirestore.instance, uidChanges(ctx)),
-        dispose: (_, repo) => repo.dispose(),
       ),
-      Provider<ReferenceRepository>(
+      ChangeNotifierProvider<ReferenceRepository>(
         create: (ctx) => FirestoreReferenceRepository(
             FirebaseFirestore.instance,
             FirebaseStorage.instance,
             uidChanges(ctx)),
-        dispose: (_, repo) => repo.dispose(),
       ),
     ];
   }
