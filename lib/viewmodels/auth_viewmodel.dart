@@ -2,6 +2,8 @@
 // Mengelola state & logic terkait autentikasi pengguna.
 // View memanggil method di sini, ViewModel berkomunikasi dengan Repository.
 
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 
 import '../models/user_profile.dart';
@@ -13,6 +15,12 @@ class AuthViewModel extends ChangeNotifier {
   AuthViewModel(this._repository) {
     _bootstrap();
   }
+
+  final _ready = Completer<void>();
+
+  /// Selesai setelah status login dan profil pengguna selesai dimuat.
+  /// Splash screen menunggu ini sebelum memilih halaman pertama.
+  Future<void> get ready => _ready.future;
 
   // ====== STATE ======
   bool _isAuthenticated = false;
@@ -36,11 +44,22 @@ class AuthViewModel extends ChangeNotifier {
 
   // ====== INITIALIZATION ======
   Future<void> _bootstrap() async {
-    _isAuthenticated = await _repository.isAuthenticated();
-    _hasCompletedOnboarding = await _repository.hasCompletedOnboarding();
-    _hasSeenFeatureTour = await _repository.hasSeenFeatureTour();
-    await _repository.restoreSession();
-    notifyListeners();
+    try {
+      final authenticated = await _repository.isAuthenticated();
+      _hasCompletedOnboarding = await _repository.hasCompletedOnboarding();
+      _hasSeenFeatureTour = await _repository.hasSeenFeatureTour();
+      if (authenticated) await _repository.restoreSession();
+      // Sesi baru dianggap aktif setelah profil termuat. Dengan Firebase,
+      // profil dibaca dari Firestore dan bisa lebih lama dari splash screen;
+      // tanpa ini Beranda dibangun sebelum data pengguna tersedia.
+      _isAuthenticated = authenticated && _repository.currentUser != null;
+    } catch (e) {
+      debugPrint('Gagal memulihkan sesi: $e');
+      _isAuthenticated = false;
+    } finally {
+      if (!_ready.isCompleted) _ready.complete();
+      notifyListeners();
+    }
   }
 
   // ====== ACTIONS ======

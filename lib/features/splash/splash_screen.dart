@@ -30,9 +30,13 @@ class _SplashScreenState extends State<SplashScreen>
   }
 
   Future<void> _navigateAfterDelay() async {
-    await Future.delayed(const Duration(milliseconds: 1500));
-    if (!mounted) return;
     final auth = context.read<AuthViewModel>();
+    // Tunggu animasi splash dan pemulihan sesi (profil dari Firestore).
+    await Future.wait([
+      Future<void>.delayed(const Duration(milliseconds: 1500)),
+      auth.ready,
+    ]);
+    if (!mounted) return;
     if (!auth.hasCompletedOnboarding) {
       context.go('/onboarding');
     } else if (!auth.isAuthenticated) {

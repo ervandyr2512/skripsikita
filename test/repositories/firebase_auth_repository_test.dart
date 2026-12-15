@@ -115,4 +115,30 @@ void main() {
     expect(vm.errorMessage, contains('Terlalu banyak percobaan'));
     expect(vm.usesCloud, isTrue);
   });
+
+  test('sesi yang dipulihkan baru aktif setelah profil termuat', () async {
+    // ARRANGE: pengguna sudah login di perangkat dan profilnya ada di Firestore
+    final user = MockUser(uid: 'mhs-9', email: 'rina@student.uc.ac.id');
+    final signedIn = MockFirebaseAuth(signedIn: true, mockUser: user);
+    await db.collection('users').doc('mhs-9').set({
+      'name': 'Rina Pratiwi',
+      'email': 'rina@student.uc.ac.id',
+      'nim': '0240301234',
+      'prodi': 'S1 Manajemen',
+      'semester': 8,
+      'supervisor': '',
+      'targetDefenseDate': '2027-06-01T00:00:00.000',
+    });
+    SharedPreferences.setMockInitialValues({'has_onboarded': true});
+
+    // ACT
+    final vm = AuthViewModel(FirebaseAuthRepository(auth: signedIn, db: db));
+    final sebelum = vm.isAuthenticated;
+    await vm.ready;
+
+    // ASSERT: tidak pernah "login" tanpa profil (penyebab Beranda galat)
+    expect(sebelum, isFalse);
+    expect(vm.isAuthenticated, isTrue);
+    expect(vm.user!.name, 'Rina Pratiwi');
+  });
 }
