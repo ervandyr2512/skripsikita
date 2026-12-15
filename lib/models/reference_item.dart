@@ -19,9 +19,13 @@ class ReferenceItem {
   String? doi;
   String? url;
 
-  // Terisi setelah PDF diunggah ke Cloud Storage.
+  // Lokasi PDF. Terisi salah satu:
+  //  - fileUrl + storagePath: PDF diunggah ke Cloud Storage (butuh paket Blaze)
+  //  - localPath: PDF disimpan di folder aplikasi pada perangkat ini, relatif
+  //    terhadap folder dokumen aplikasi
   String? fileUrl;
   String? storagePath;
+  String? localPath;
 
   ReferenceItem({
     required this.id,
@@ -40,9 +44,17 @@ class ReferenceItem {
     this.url,
     this.fileUrl,
     this.storagePath,
+    this.localPath,
   });
 
   bool get hasFile => fileName.isNotEmpty;
+
+  /// Keterangan lokasi PDF untuk ditampilkan di detail referensi.
+  String get fileLocationLabel {
+    if (storagePath != null) return 'Tersimpan di cloud';
+    if (localPath != null) return 'Tersimpan di perangkat';
+    return '';
+  }
 
   /// Sitasi APA 7: Penulis (Tahun). Judul. Jurnal, Volume(Isu), halaman. DOI
   String get apaCitation {

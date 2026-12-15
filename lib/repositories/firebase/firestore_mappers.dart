@@ -88,6 +88,7 @@ Map<String, dynamic> referenceToMap(ReferenceItem r) => {
       'url': r.url,
       'fileUrl': r.fileUrl,
       'storagePath': r.storagePath,
+      'localPath': r.localPath,
     };
 
 ReferenceItem referenceFromMap(String id, Map<String, dynamic> m) =>
@@ -108,4 +109,5 @@ ReferenceItem referenceFromMap(String id, Map<String, dynamic> m) =>
       url: m['url'] as String?,
       fileUrl: m['fileUrl'] as String?,
       storagePath: m['storagePath'] as String?,
+      localPath: m['localPath'] as String?,
     );

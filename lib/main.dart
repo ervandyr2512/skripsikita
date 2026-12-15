@@ -83,6 +83,7 @@ class SkripsiKitaApp extends StatelessWidget {
             FirebaseFirestore.instance, uidChanges(ctx)),
       ),
       ChangeNotifierProvider<ReferenceRepository>(
+        // Tanpa paket Blaze, PDF disimpan di perangkat (lihat AppBackend).
         create: (ctx) => FirestoreReferenceRepository(
             FirebaseFirestore.instance,
             FirebaseStorage.instance,

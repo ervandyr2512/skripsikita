@@ -1,6 +1,10 @@
 // REPOSITORY: FirestoreReferenceRepository
 // Data referensi disimpan di Firestore: users/{uid}/references/{id}.
-// Berkas PDF artikel diunggah ke Cloud Storage: users/{uid}/references/{id}.pdf.
+// Berkas PDF artikel:
+//  - jika Cloud Storage aktif (paket Blaze): diunggah ke
+//    users/{uid}/references/{id}.pdf
+//  - jika belum: disalin ke folder dokumen aplikasi di perangkat,
+//    references/{uid}/{id}.pdf, dan lokasinya dicatat di Firestore
 
 import 'dart:async';
 import 'dart:io';
@@ -8,6 +12,7 @@ import 'dart:io';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/foundation.dart';
+import 'package:path_provider/path_provider.dart';
 
 import '../../models/reference_item.dart';
 import '../reference_repository.dart';
@@ -15,14 +20,22 @@ import 'firestore_mappers.dart';
 
 class FirestoreReferenceRepository extends ReferenceRepository {
   final FirebaseFirestore _db;
-  final FirebaseStorage _storage;
+  final FirebaseStorage? _storage;
+  final Future<Directory> Function() _documentsDir;
   StreamSubscription<String?>? _uidSub;
   StreamSubscription<QuerySnapshot<Map<String, dynamic>>>? _dataSub;
   String? _uid;
 
+  /// [storage] diisi hanya jika Cloud Storage aktif. Tanpa itu, PDF disimpan
+  /// di perangkat. [documentsDir] bisa diganti saat pengujian.
   FirestoreReferenceRepository(
-      this._db, this._storage, Stream<String?> uidChanges)
-      : super(seed: []) {
+    this._db,
+    Stream<String?> uidChanges, {
+    FirebaseStorage? storage,
+    Future<Directory> Function()? documentsDir,
+  })  : _storage = storage,
+        _documentsDir = documentsDir ?? getApplicationDocumentsDirectory,
+        super(seed: []) {
     _uidSub = uidChanges.listen(_bind);
   }
 
@@ -76,9 +89,13 @@ class FirestoreReferenceRepository extends ReferenceRepository {
     final uid = _uid;
     final ref = findById(id);
     if (uid == null || ref == null) return false;
+    final storage = _storage;
+    if (storage == null) {
+      return _savePdfOnDevice(uid, ref, fileName: fileName, path: path);
+    }
     final storagePath = 'users/$uid/references/$id.pdf';
     try {
-      final object = _storage.ref(storagePath);
+      final object = storage.ref(storagePath);
       await object.putFile(
         File(path),
         SettableMetadata(
@@ -103,6 +120,28 @@ class FirestoreReferenceRepository extends ReferenceRepository {
     }
   }
 
+  Future<bool> _savePdfOnDevice(String uid, ReferenceItem ref,
+      {required String fileName, required String path}) async {
+    final localPath = 'references/$uid/${ref.id}.pdf';
+    try {
+      final docs = await _documentsDir();
+      final target = File('${docs.path}/$localPath');
+      await target.parent.create(recursive: true);
+      await File(path).copy(target.path);
+      ref
+        ..fileName = fileName
+        ..localPath = localPath;
+      await _col(uid).doc(ref.id).set({
+        'fileName': fileName,
+        'localPath': localPath,
+      }, SetOptions(merge: true));
+      return true;
+    } catch (e) {
+      debugPrint('Gagal menyimpan PDF di perangkat: $e');
+      return false;
+    }
+  }
+
   @override
   void toggleStar(String id) {
     super.toggleStar(id);
@@ -121,14 +160,27 @@ class FirestoreReferenceRepository extends ReferenceRepository {
 
   @override
   void delete(String id) {
-    final storagePath = findById(id)?.storagePath;
+    final ref = findById(id);
+    final storagePath = ref?.storagePath;
+    final localPath = ref?.localPath;
     super.delete(id);
     _write((c) => c.doc(id).delete());
-    if (storagePath != null) {
+    if (storagePath != null && _storage != null) {
       _storage
           .ref(storagePath)
           .delete()
           .catchError((Object e) => debugPrint('Gagal menghapus PDF: $e'));
+    }
+    if (localPath != null) _deleteLocalPdf(localPath);
+  }
+
+  Future<void> _deleteLocalPdf(String localPath) async {
+    try {
+      final docs = await _documentsDir();
+      final file = File('${docs.path}/$localPath');
+      if (await file.exists()) await file.delete();
+    } catch (e) {
+      debugPrint('Gagal menghapus PDF: $e');
     }
   }
 

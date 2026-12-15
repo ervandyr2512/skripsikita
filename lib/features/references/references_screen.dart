@@ -345,7 +345,12 @@ class _ReferenceCard extends StatelessWidget {
                     copyable: true, context: context),
                 if (reference.hasFile) ...[
                   const SizedBox(height: 16),
-                  _section('File', reference.fileName),
+                  _section(
+                    'File',
+                    reference.fileLocationLabel.isEmpty
+                        ? reference.fileName
+                        : '${reference.fileName}\n${reference.fileLocationLabel}',
+                  ),
                 ],
                 const SizedBox(height: 24),
                 Row(

@@ -56,7 +56,8 @@ class ReferenceRepository extends ChangeNotifier {
   }
 
   /// Menyimpan berkas PDF milik referensi. Versi lokal hanya mencatat nama
-  /// berkasnya; versi cloud mengunggahnya ke Cloud Storage.
+  /// berkasnya; versi Firestore menyalinnya ke perangkat atau mengunggahnya
+  /// ke Cloud Storage.
   /// Mengembalikan true jika berhasil.
   Future<bool> attachPdf(String id,
       {required String fileName, required String path}) async {

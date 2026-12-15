@@ -4,8 +4,10 @@
 //
 // Memakai FakeFirebaseFirestore dan MockFirebaseStorage. Yang diuji:
 //  - referensi tersimpan di users/{uid}/references
-//  - PDF diunggah ke users/{uid}/references/{id}.pdf, lalu URL-nya dicatat
-//  - menghapus referensi ikut menghapus PDF di Storage
+//  - dengan Cloud Storage (Blaze): PDF diunggah ke
+//    users/{uid}/references/{id}.pdf, lalu URL-nya dicatat
+//  - tanpa Cloud Storage: PDF disalin ke folder aplikasi di perangkat
+//  - menghapus referensi ikut menghapus PDF-nya
 //  - tanda bintang tersimpan
 //
 // Pola: Arrange-Act-Assert (AAA)
@@ -44,8 +46,9 @@ void main() {
     db = FakeFirebaseFirestore();
     storage = MockFirebaseStorage();
     uid = StreamController<String?>.broadcast();
-    repo = FirestoreReferenceRepository(db, storage, uid.stream);
     tmp = await Directory.systemTemp.createTemp('skripsikita_test');
+    repo = FirestoreReferenceRepository(db, uid.stream,
+        storage: storage, documentsDir: () async => tmp);
     uid.add('mhs-1');
     await _settle();
   });
@@ -130,5 +133,74 @@ void main() {
     await _settle();
     final ok = await repo.attachPdf('r1', fileName: 'a.pdf', path: 'x');
     expect(ok, isFalse);
+  });
+
+  group('tanpa Cloud Storage (paket Spark)', () {
+    late FirestoreReferenceRepository local;
+    late Directory docs;
+
+    setUp(() async {
+      docs = await Directory.systemTemp.createTemp('skripsikita_docs');
+      local = FirestoreReferenceRepository(db, uid.stream,
+          documentsDir: () async => docs);
+      uid.add('mhs-1');
+      await _settle();
+    });
+
+    tearDown(() async {
+      local.dispose();
+      await docs.delete(recursive: true);
+    });
+
+    test('attachPdf() menyalin PDF ke folder aplikasi di perangkat', () async {
+      final pdf = File('${tmp.path}/artikel.pdf')
+        ..writeAsBytesSync([37, 80, 68, 70]);
+      local.add(_ref('r1', fileName: 'artikel.pdf'));
+      await _settle();
+
+      final ok =
+          await local.attachPdf('r1', fileName: 'artikel.pdf', path: pdf.path);
+      await _settle();
+
+      expect(ok, isTrue);
+      final copy = File('${docs.path}/references/mhs-1/r1.pdf');
+      expect(copy.existsSync(), isTrue);
+      expect(copy.readAsBytesSync(), [37, 80, 68, 70]);
+
+      final data = (await db
+              .collection('users')
+              .doc('mhs-1')
+              .collection('references')
+              .doc('r1')
+              .get())
+          .data()!;
+      expect(data['localPath'], 'references/mhs-1/r1.pdf');
+      expect(data['storagePath'], isNull);
+      expect(local.findById('r1')!.fileLocationLabel, 'Tersimpan di perangkat');
+    });
+
+    test('delete() ikut menghapus PDF di perangkat', () async {
+      final pdf = File('${tmp.path}/artikel.pdf')..writeAsBytesSync([1, 2]);
+      local.add(_ref('r1'));
+      await _settle();
+      await local.attachPdf('r1', fileName: 'artikel.pdf', path: pdf.path);
+      await _settle();
+
+      local.delete('r1');
+      await _settle();
+
+      expect(
+          File('${docs.path}/references/mhs-1/r1.pdf').existsSync(), isFalse);
+    });
+
+    test('berkas sumber yang hilang -> attachPdf() mengembalikan false',
+        () async {
+      local.add(_ref('r1'));
+      await _settle();
+      final ok = await local.attachPdf('r1',
+          fileName: 'hilang.pdf', path: '${tmp.path}/tidak_ada.pdf');
+      expect(ok, isFalse);
+      expect(local.findById('r1')!.localPath, isNull);
+    });
   });
 }
