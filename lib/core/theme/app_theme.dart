@@ -4,6 +4,18 @@ import 'package:google_fonts/google_fonts.dart';
 import '../constants/app_constants.dart';
 
 class AppTheme {
+  /// Dimatikan saat test (lihat test/flutter_test_config.dart). google_fonts
+  /// mengunduh font lewat internet, dan di lingkungan test unduhan itu selalu
+  /// gagal sehingga membuat test gagal secara acak.
+  static bool useGoogleFonts = true;
+
+  static TextStyle _font(
+          {Color? color, double? fontSize, FontWeight? fontWeight}) =>
+      useGoogleFonts
+          ? GoogleFonts.plusJakartaSans(
+              color: color, fontSize: fontSize, fontWeight: fontWeight)
+          : TextStyle(color: color, fontSize: fontSize, fontWeight: fontWeight);
+
   static ThemeData get light => _build(AppPalette.light, Brightness.light);
   static ThemeData get dark => _build(AppPalette.dark, Brightness.dark);
 
@@ -12,7 +24,9 @@ class AppTheme {
     final base = isDark
         ? ThemeData.dark(useMaterial3: true)
         : ThemeData.light(useMaterial3: true);
-    final textTheme = GoogleFonts.plusJakartaSansTextTheme(base.textTheme);
+    final textTheme = useGoogleFonts
+        ? GoogleFonts.plusJakartaSansTextTheme(base.textTheme)
+        : base.textTheme;
 
     return base.copyWith(
       colorScheme: ColorScheme.fromSeed(
@@ -32,8 +46,7 @@ class AppTheme {
         behavior: SnackBarBehavior.floating,
         backgroundColor:
             isDark ? const Color(0xFF2A3150) : const Color(0xFF1F2937),
-        contentTextStyle:
-            GoogleFonts.plusJakartaSans(color: Colors.white, fontSize: 13),
+        contentTextStyle: _font(color: Colors.white, fontSize: 13),
       ),
       iconTheme: IconThemeData(color: c.textPrimary),
       textTheme: textTheme.apply(
@@ -48,7 +61,7 @@ class AppTheme {
         centerTitle: false,
         systemOverlayStyle:
             isDark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
-        titleTextStyle: GoogleFonts.plusJakartaSans(
+        titleTextStyle: _font(
           fontSize: 18,
           fontWeight: FontWeight.w700,
           color: c.textPrimary,
@@ -71,7 +84,7 @@ class AppTheme {
           minimumSize: const Size.fromHeight(54),
           shape:
               RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-          textStyle: GoogleFonts.plusJakartaSans(
+          textStyle: _font(
             fontSize: 15,
             fontWeight: FontWeight.w700,
           ),
@@ -84,7 +97,7 @@ class AppTheme {
           side: BorderSide(color: c.primary, width: 1.5),
           shape:
               RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-          textStyle: GoogleFonts.plusJakartaSans(
+          textStyle: _font(
             fontSize: 15,
             fontWeight: FontWeight.w700,
           ),
@@ -93,7 +106,7 @@ class AppTheme {
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
           foregroundColor: c.primary,
-          textStyle: GoogleFonts.plusJakartaSans(
+          textStyle: _font(
             fontSize: 14,
             fontWeight: FontWeight.w600,
           ),
@@ -129,7 +142,7 @@ class AppTheme {
       ),
       chipTheme: ChipThemeData(
         backgroundColor: c.primary.withValues(alpha: 0.08),
-        labelStyle: GoogleFonts.plusJakartaSans(
+        labelStyle: _font(
           color: c.primary,
           fontWeight: FontWeight.w600,
           fontSize: 12,
@@ -148,11 +161,11 @@ class AppTheme {
         unselectedItemColor: c.textHint,
         showUnselectedLabels: true,
         type: BottomNavigationBarType.fixed,
-        selectedLabelStyle: GoogleFonts.plusJakartaSans(
+        selectedLabelStyle: _font(
           fontSize: 11,
           fontWeight: FontWeight.w700,
         ),
-        unselectedLabelStyle: GoogleFonts.plusJakartaSans(
+        unselectedLabelStyle: _font(
           fontSize: 11,
           fontWeight: FontWeight.w500,
         ),
