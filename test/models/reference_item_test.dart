@@ -70,7 +70,33 @@ void main() {
       expect(
         citation,
         equals(
-            'Kotler, P., & Keller, K. (2023). Consumer Behavior in Digital Era. Jurnal Akademik Indonesia.'),
+            'Kotler, P., & Keller, K. (2023). Consumer Behavior in Digital Era.'),
+      );
+    });
+
+    test(
+        'tanpa nama jurnal, sitasi tidak mengarang sumber tetapi tetap memuat DOI',
+        () {
+      // ARRANGE
+      final ref = ReferenceItem(
+        id: 'r-2',
+        title: 'The nature of procrastination',
+        authors: 'Steel, P.',
+        year: 2007,
+        tag: 'BAB 2',
+        fileName: 'steel.pdf',
+        summary: '',
+        doi: '10.1037/0033-2909.133.1.65',
+      );
+
+      // ACT
+      final citation = ref.apaCitation;
+
+      // ASSERT
+      expect(
+        citation,
+        'Steel, P. (2007). The nature of procrastination. '
+        'https://doi.org/10.1037/0033-2909.133.1.65',
       );
     });
 

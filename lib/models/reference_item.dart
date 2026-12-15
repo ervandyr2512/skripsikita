@@ -57,17 +57,19 @@ class ReferenceItem {
   }
 
   /// Sitasi APA 7: Penulis (Tahun). Judul. Jurnal, Volume(Isu), halaman. DOI
+  /// Bagian yang tidak diisi pengguna dilewati, bukan diisi nama karangan,
+  /// supaya sitasi di daftar pustaka tidak memuat sumber yang tidak ada.
   String get apaCitation {
-    if (journal == null || journal!.isEmpty) {
-      return '$authors ($year). $title. Jurnal Akademik Indonesia.';
+    final b = StringBuffer('$authors ($year). $title.');
+    if (journal != null && journal!.isNotEmpty) {
+      b.write(' $journal');
+      if (volume != null && volume!.isNotEmpty) {
+        b.write(', $volume');
+        if (issue != null && issue!.isNotEmpty) b.write('($issue)');
+      }
+      if (pages != null && pages!.isNotEmpty) b.write(', $pages');
+      b.write('.');
     }
-    final b = StringBuffer('$authors ($year). $title. $journal');
-    if (volume != null && volume!.isNotEmpty) {
-      b.write(', $volume');
-      if (issue != null && issue!.isNotEmpty) b.write('($issue)');
-    }
-    if (pages != null && pages!.isNotEmpty) b.write(', $pages');
-    b.write('.');
     if (doi != null && doi!.isNotEmpty) {
       b.write(' https://doi.org/$doi');
     } else if (url != null && url!.isNotEmpty) {
