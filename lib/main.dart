@@ -85,9 +85,10 @@ class SkripsiKitaApp extends StatelessWidget {
       ChangeNotifierProvider<ReferenceRepository>(
         // Tanpa paket Blaze, PDF disimpan di perangkat (lihat AppBackend).
         create: (ctx) => FirestoreReferenceRepository(
-            FirebaseFirestore.instance,
-            FirebaseStorage.instance,
-            uidChanges(ctx)),
+          FirebaseFirestore.instance,
+          uidChanges(ctx),
+          storage: AppBackend.cloudStorage ? FirebaseStorage.instance : null,
+        ),
       ),
     ];
   }
@@ -99,9 +100,10 @@ class SkripsiKitaApp extends StatelessWidget {
         // ===== REPOSITORIES =====
         ..._dataRepositories(),
         // Item Sprint 2 (bimbingan, squad, mood) masih memakai data lokal.
-        Provider(create: (_) => ConsultationRepository()),
+        // Di mode cloud, data pribadi (bimbingan, mood) mulai kosong.
+        Provider(create: (_) => ConsultationRepository(withSampleData: !cloud)),
         Provider(create: (_) => SquadRepository()),
-        Provider(create: (_) => WellnessRepository()),
+        Provider(create: (_) => WellnessRepository(withSampleData: !cloud)),
         Provider(create: (_) => ChatRepository()),
 
         // ===== VIEWMODELS =====

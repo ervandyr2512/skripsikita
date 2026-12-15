@@ -18,6 +18,10 @@ class WellnessViewModel extends ChangeNotifier {
   // ====== READS ======
   List<MoodLog> get moodHistory => _repository.getAll();
   double get averageScore => _repository.getAverageScore(lastDays: 7);
+
+  /// false jika belum ada mood dalam 7 hari terakhir. averageScore tetap 3.0
+  /// (netral) untuk memilih nada pesan, tetapi angkanya jangan ditampilkan.
+  bool get hasRecentMood => _repository.getLast(7).isNotEmpty;
   MoodLog? get todayMood => _repository.getToday();
   List<Map<String, dynamic>> get wellnessContent =>
       _repository.getWellnessContent();

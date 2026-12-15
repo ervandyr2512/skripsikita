@@ -7,8 +7,10 @@ import '../models/consultation.dart';
 class ConsultationRepository {
   late final List<Consultation> _items;
 
-  ConsultationRepository() {
-    _items = MockData.consultations();
+  /// Mode cloud memakai [withSampleData] = false agar akun baru tidak
+  /// melihat jadwal bimbingan contoh (bimbingan pindah ke Firestore di Sprint 2).
+  ConsultationRepository({bool withSampleData = true}) {
+    _items = withSampleData ? MockData.consultations() : [];
   }
 
   // READ - All

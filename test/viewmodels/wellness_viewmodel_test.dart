@@ -128,6 +128,14 @@ void main() {
   });
 
   group('WellnessViewModel — averageScore', () {
+    test('akun baru tanpa catatan mood tidak dianggap punya rata-rata', () {
+      // ARRANGE
+      final vm = WellnessViewModel(WellnessRepository(withSampleData: false));
+
+      // ASSERT
+      expect(vm.hasRecentMood, isFalse);
+    });
+
     test('averageScore berada di rentang valid 1.0 - 5.0', () {
       // ARRANGE
       final vm = WellnessViewModel(WellnessRepository());

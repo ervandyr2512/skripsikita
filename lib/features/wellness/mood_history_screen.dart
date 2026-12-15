@@ -36,101 +36,113 @@ class MoodHistoryScreen extends StatelessWidget {
                   const SizedBox(height: 16),
                   SizedBox(
                     height: 200,
-                    child: LineChart(
-                      LineChartData(
-                        minY: 0,
-                        maxY: 5,
-                        gridData: FlGridData(
-                          show: true,
-                          drawVerticalLine: false,
-                          horizontalInterval: 1,
-                          getDrawingHorizontalLine: (_) => FlLine(
-                            color: AppColors.divider,
-                            strokeWidth: 1,
-                            dashArray: const [4, 4],
-                          ),
-                        ),
-                        borderData: FlBorderData(show: false),
-                        titlesData: FlTitlesData(
-                          rightTitles: const AxisTitles(
-                              sideTitles: SideTitles(showTitles: false)),
-                          topTitles: const AxisTitles(
-                              sideTitles: SideTitles(showTitles: false)),
-                          leftTitles: AxisTitles(
-                            sideTitles: SideTitles(
-                              showTitles: true,
-                              reservedSize: 28,
-                              interval: 1,
-                              getTitlesWidget: (val, meta) {
-                                if (val == 0 || val == 5)
-                                  return const SizedBox.shrink();
-                                return Text(
-                                  val.toInt().toString(),
-                                  style: TextStyle(
-                                      fontSize: 10, color: AppColors.textHint),
-                                );
-                              },
+                    child: last14.isEmpty
+                        ? const Center(
+                            child: Text(
+                              'Belum ada catatan mood. Isi mood di Beranda, '
+                              'lalu trennya muncul di sini.',
+                              textAlign: TextAlign.center,
                             ),
-                          ),
-                          bottomTitles: AxisTitles(
-                            sideTitles: SideTitles(
-                              showTitles: true,
-                              reservedSize: 28,
-                              interval: 2,
-                              getTitlesWidget: (val, meta) {
-                                final idx = val.toInt();
-                                if (idx < 0 || idx >= last14.length)
-                                  return const SizedBox.shrink();
-                                return Padding(
-                                  padding: const EdgeInsets.only(top: 6),
-                                  child: Text(
-                                    DateFormat('d/M')
-                                        .format(last14[idx].loggedAt),
-                                    style: TextStyle(
-                                        fontSize: 10,
-                                        color: AppColors.textHint),
-                                  ),
-                                );
-                              },
-                            ),
-                          ),
-                        ),
-                        lineBarsData: [
-                          LineChartBarData(
-                            spots: List.generate(
-                              last14.length,
-                              (i) => FlSpot(
-                                  i.toDouble(), last14[i].score.toDouble()),
-                            ),
-                            isCurved: true,
-                            color: AppColors.primary,
-                            barWidth: 3,
-                            dotData: FlDotData(
-                              show: true,
-                              getDotPainter: (spot, percent, barData, idx) {
-                                return FlDotCirclePainter(
-                                  radius: 4,
-                                  color: AppColors.primary,
-                                  strokeWidth: 2,
-                                  strokeColor: Colors.white,
-                                );
-                              },
-                            ),
-                            belowBarData: BarAreaData(
-                              show: true,
-                              gradient: LinearGradient(
-                                begin: Alignment.topCenter,
-                                end: Alignment.bottomCenter,
-                                colors: [
-                                  AppColors.primary.withValues(alpha: 0.2),
-                                  AppColors.primary.withValues(alpha: 0.02),
-                                ],
+                          )
+                        : LineChart(
+                            LineChartData(
+                              minY: 0,
+                              maxY: 5,
+                              gridData: FlGridData(
+                                show: true,
+                                drawVerticalLine: false,
+                                horizontalInterval: 1,
+                                getDrawingHorizontalLine: (_) => FlLine(
+                                  color: AppColors.divider,
+                                  strokeWidth: 1,
+                                  dashArray: const [4, 4],
+                                ),
                               ),
+                              borderData: FlBorderData(show: false),
+                              titlesData: FlTitlesData(
+                                rightTitles: const AxisTitles(
+                                    sideTitles: SideTitles(showTitles: false)),
+                                topTitles: const AxisTitles(
+                                    sideTitles: SideTitles(showTitles: false)),
+                                leftTitles: AxisTitles(
+                                  sideTitles: SideTitles(
+                                    showTitles: true,
+                                    reservedSize: 28,
+                                    interval: 1,
+                                    getTitlesWidget: (val, meta) {
+                                      if (val == 0 || val == 5)
+                                        return const SizedBox.shrink();
+                                      return Text(
+                                        val.toInt().toString(),
+                                        style: TextStyle(
+                                            fontSize: 10,
+                                            color: AppColors.textHint),
+                                      );
+                                    },
+                                  ),
+                                ),
+                                bottomTitles: AxisTitles(
+                                  sideTitles: SideTitles(
+                                    showTitles: true,
+                                    reservedSize: 28,
+                                    interval: 2,
+                                    getTitlesWidget: (val, meta) {
+                                      final idx = val.toInt();
+                                      if (idx < 0 || idx >= last14.length)
+                                        return const SizedBox.shrink();
+                                      return Padding(
+                                        padding: const EdgeInsets.only(top: 6),
+                                        child: Text(
+                                          DateFormat('d/M')
+                                              .format(last14[idx].loggedAt),
+                                          style: TextStyle(
+                                              fontSize: 10,
+                                              color: AppColors.textHint),
+                                        ),
+                                      );
+                                    },
+                                  ),
+                                ),
+                              ),
+                              lineBarsData: [
+                                LineChartBarData(
+                                  spots: List.generate(
+                                    last14.length,
+                                    (i) => FlSpot(i.toDouble(),
+                                        last14[i].score.toDouble()),
+                                  ),
+                                  isCurved: true,
+                                  color: AppColors.primary,
+                                  barWidth: 3,
+                                  dotData: FlDotData(
+                                    show: true,
+                                    getDotPainter:
+                                        (spot, percent, barData, idx) {
+                                      return FlDotCirclePainter(
+                                        radius: 4,
+                                        color: AppColors.primary,
+                                        strokeWidth: 2,
+                                        strokeColor: Colors.white,
+                                      );
+                                    },
+                                  ),
+                                  belowBarData: BarAreaData(
+                                    show: true,
+                                    gradient: LinearGradient(
+                                      begin: Alignment.topCenter,
+                                      end: Alignment.bottomCenter,
+                                      colors: [
+                                        AppColors.primary
+                                            .withValues(alpha: 0.2),
+                                        AppColors.primary
+                                            .withValues(alpha: 0.02),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
-                        ],
-                      ),
-                    ),
                   ),
                 ],
               ),

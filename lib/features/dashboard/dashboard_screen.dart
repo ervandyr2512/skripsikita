@@ -589,7 +589,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
           child: Consumer<WellnessViewModel>(
             builder: (_, vm, __) => _StatCard(
               label: 'Mood 7H',
-              value: vm.averageScore.toStringAsFixed(1),
+              value:
+                  vm.hasRecentMood ? vm.averageScore.toStringAsFixed(1) : '–',
               icon: Icons.favorite_outline_rounded,
               color: AppColors.accent,
               onTap: () => context.push('/wellness'),
@@ -1053,6 +1054,14 @@ class _NextStepCard extends StatelessWidget {
         );
       };
       secondary = () => context.go('/timeline');
+    } else if (timeline.allMilestones.isEmpty) {
+      // Akun baru: belum ada milestone sama sekali.
+      icon = Icons.add_task_rounded;
+      color = AppColors.primary;
+      title = 'Buat milestone pertamamu';
+      subtitle = 'Pecah skripsi jadi target kecil per BAB.';
+      actionLabel = 'Tambah milestone';
+      action = () => context.push('/add-milestone');
     } else {
       icon = Icons.add_task_rounded;
       color = AppColors.success;

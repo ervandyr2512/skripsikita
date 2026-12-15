@@ -7,8 +7,10 @@ import '../models/mood_log.dart';
 class WellnessRepository {
   late final List<MoodLog> _moodLogs;
 
-  WellnessRepository() {
-    _moodLogs = [...MockData.moodHistory()];
+  /// Mode cloud memakai [withSampleData] = false agar akun baru mulai dengan
+  /// riwayat mood kosong (mood pindah ke Firestore di Sprint 2).
+  WellnessRepository({bool withSampleData = true}) {
+    _moodLogs = withSampleData ? [...MockData.moodHistory()] : [];
   }
 
   // READ
