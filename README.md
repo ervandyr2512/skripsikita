@@ -209,10 +209,9 @@ Aplikasi memilih sumber data saat start (`lib/core/backend/app_backend.dart`):
 1. Buat proyek di [Firebase Console](https://console.firebase.google.com/), lalu aktifkan:
    - **Authentication** → Sign-in method → **Email/Password**
    - **Firestore Database** (mode produksi)
-   - **Storage**
 2. Pasang CLI dan login dengan akun Google pemilik proyek:
    ```bash
-   npm install -g firebase-tools
+   brew install firebase-cli
    dart pub global activate flutterfire_cli
    firebase login
    ```
@@ -220,16 +219,59 @@ Aplikasi memilih sumber data saat start (`lib/core/backend/app_backend.dart`):
    ```bash
    flutterfire configure --platforms=android,ios
    ```
-4. Terapkan aturan keamanan (`firestore.rules`, `storage.rules`):
+4. Terapkan aturan keamanan Firestore:
    ```bash
    firebase use --add
-   firebase deploy --only firestore:rules,storage
+   firebase deploy --only firestore:rules
    ```
+
+**Cloud Storage (PDF) dan paket Blaze.** Cloud Storage for Firebase hanya bisa dipakai pada paket Blaze. Selama proyek masih di paket Spark (gratis), PDF referensi disalin ke folder aplikasi di perangkat (`references/{uid}/{id}.pdf`), dan Firestore hanya mencatat nama berkas dan lokasinya. Setelah proyek di-upgrade ke Blaze:
+
+```bash
+firebase deploy --only storage
+flutter run --dart-define=SKRIPSIKITA_CLOUD_STORAGE=true
+```
 
 Struktur data:
 
 | Lokasi | Isi |
 |---|---|
+| `users/{uid}` | Profil mahasiswa (nama, NIM, prodi, pembimbing, target sidang) |
+| `users/{uid}/milestones/{id}` | Milestone per BAB |
+| `users/{uid}/references/{id}` | Referensi beserta metadata DOI dan lokasi PDF |
+| Storage `users/{uid}/references/{id}.pdf` | Berkas PDF artikel (maks. 25 MB, hanya dengan paket Blaze) |
+
+Aturan keamanan hanya mengizinkan pemilik akun membaca dan mengubah datanya sendiri.
+
+### Menguji alur cloud dengan Firebase Emulator
+
+Alur cloud (daftar, masuk, milestone, referensi, dan aturan keamanan) bisa diuji di laptop tanpa proyek Firebase sungguhan. Emulator memakai proyek `demo-skripsikita` dan butuh Java 21 atau lebih baru.
+
+```bash
+firebase emulators:start --project demo-skripsikita
+```
+
+Di terminal lain:
+
+```bash
+flutter run --dart-define=SKRIPSIKITA_EMULATOR=true
+```
+
+Emulator Android terhubung ke laptop lewat `10.0.2.2` (build debug mengizinkan HTTP ke alamat itu), sedangkan simulator iOS lewat `127.0.0.1`. Data emulator bisa dilihat di http://127.0.0.1:4000.
+
+Akun uji yang dipakai saat pengujian Sprint 1 (hanya ada di emulator, hilang saat emulator dimatikan):
+
+| Nama | Email | Password |
+|---|---|---|
+| Mahasiswa Uji Emulator | `mahasiswa.uji@skripsikita.test` | `UjiEmulator2026` |
+
+Uji aturan keamanan (dua akun uji mencoba membaca dan menulis data satu sama lain):
+
+```bash
+bash tool/uji_aturan_keamanan.sh
+```
+
+---|---|
 | `users/{uid}` | Profil mahasiswa (nama, NIM, prodi, pembimbing, target sidang) |
 | `users/{uid}/milestones/{id}` | Milestone per BAB |
 | `users/{uid}/references/{id}` | Referensi beserta metadata DOI |
