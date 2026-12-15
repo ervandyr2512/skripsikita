@@ -152,6 +152,32 @@ void main() {
       await docs.delete(recursive: true);
     });
 
+    test('penulisan add yang tiba belakangan tidak menghapus localPath',
+        () async {
+      // ARRANGE: simulasikan urutan di Android, merge PDF tiba lebih dulu
+      await db.doc('users/mhs-1/references/r9').set({
+        'fileName': 'artikel.pdf',
+        'localPath': 'references/mhs-1/r9.pdf',
+      });
+
+      // ACT: penulisan dokumen lengkap dari add() baru tiba
+      repo.add(ReferenceItem(
+        id: 'r9',
+        title: 'Judul Uji',
+        authors: 'Penguji, A.',
+        year: 2026,
+        tag: 'BAB 2',
+        fileName: 'artikel.pdf',
+        summary: '',
+      ));
+      await pumpEventQueue();
+
+      // ASSERT
+      final doc = await db.doc('users/mhs-1/references/r9').get();
+      expect(doc.data()!['localPath'], 'references/mhs-1/r9.pdf');
+      expect(doc.data()!['title'], 'Judul Uji');
+    });
+
     test('attachPdf() menyalin PDF ke folder aplikasi di perangkat', () async {
       final pdf = File('${tmp.path}/artikel.pdf')
         ..writeAsBytesSync([37, 80, 68, 70]);

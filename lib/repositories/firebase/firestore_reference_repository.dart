@@ -77,10 +77,15 @@ class FirestoreReferenceRepository extends ReferenceRepository {
   @override
   void add(ReferenceItem reference) {
     super.add(reference);
+    // Ditulis dengan merge dan tanpa field kosong. Di Android plugin Firestore
+    // menjalankan tiap penulisan di thread pool, sehingga penulisan ini bisa
+    // tiba setelah attachPdf menulis localPath. Tanpa merge, localPath itu
+    // tertimpa null dan PDF kehilangan jejaknya.
+    final data = referenceToMap(reference)..removeWhere((_, v) => v == null);
     _write((c) => c.doc(reference.id).set({
-          ...referenceToMap(reference),
+          ...data,
           'createdAt': Timestamp.now(),
-        }));
+        }, SetOptions(merge: true)));
   }
 
   @override
