@@ -2,6 +2,10 @@
     <!-- Dibutuhkan fitur tambah referensi dari link/DOI (Crossref & halaman jurnal)
          pada build rilis. Build debug/profile sudah punya izin ini sendiri. -->
     <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- Pengingat H-1 (PB-09): izin notifikasi Android 13+ dan penjadwalan
+         ulang pengingat setelah ponsel dinyalakan ulang. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
     <application
         android:label="skripsikita"
         android:name="${applicationName}"
@@ -28,6 +32,15 @@
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity>
+        <receiver android:exported="false" android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver" />
+        <receiver android:exported="false" android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationBootReceiver">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED"/>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED"/>
+                <action android:name="android.intent.action.QUICKBOOT_POWERON" />
+                <action android:name="com.htc.intent.action.QUICKBOOT_POWERON"/>
+            </intent-filter>
+        </receiver>
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
         <meta-data
