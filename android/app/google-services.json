@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "986737471796",
+    "project_id": "skripsikita-app",
+    "storage_bucket": "skripsikita-app.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:986737471796:android:8ba6fa92a573f37e5bb561",
+        "android_client_info": {
+          "package_name": "com.skripsikita.skripsikita"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBaFL3UJWkaWzCpiJVF_wwbZDhxsf73cOs"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

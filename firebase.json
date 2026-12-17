@@ -1,15 +1,59 @@
 {
   "firestore": {
+    "database": "(default)",
+    "location": "asia-southeast2",
     "rules": "firestore.rules"
   },
   "storage": {
     "rules": "storage.rules"
   },
+  "auth": {
+    "providers": {
+      "emailPassword": true
+    }
+  },
   "emulators": {
-    "auth": { "port": 9099 },
-    "firestore": { "port": 8080 },
-    "storage": { "port": 9199 },
-    "ui": { "enabled": true, "port": 4000 },
+    "auth": {
+      "port": 9099
+    },
+    "firestore": {
+      "port": 8080
+    },
+    "storage": {
+      "port": 9199
+    },
+    "ui": {
+      "enabled": true,
+      "port": 4000
+    },
     "singleProjectMode": true
+  },
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "skripsikita-app",
+          "appId": "1:986737471796:android:8ba6fa92a573f37e5bb561",
+          "fileOutput": "android/app/google-services.json"
+        }
+      },
+      "ios": {
+        "default": {
+          "projectId": "skripsikita-app",
+          "appId": "1:986737471796:ios:783f5fbdeed425e55bb561",
+          "uploadDebugSymbols": false,
+          "fileOutput": "ios/Runner/GoogleService-Info.plist"
+        }
+      },
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "skripsikita-app",
+          "configurations": {
+            "android": "1:986737471796:android:8ba6fa92a573f37e5bb561",
+            "ios": "1:986737471796:ios:783f5fbdeed425e55bb561"
+          }
+        }
+      }
+    }
   }
 }

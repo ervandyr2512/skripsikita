@@ -199,31 +199,33 @@ flutter build apk --debug
 
 Aplikasi memilih sumber data saat start (`lib/core/backend/app_backend.dart`):
 
-- **Mode cloud (Firebase):** aktif jika `lib/firebase_options.dart` sudah dibuat oleh `flutterfire configure`. Akun memakai Firebase Authentication. Milestone, referensi, jadwal dan catatan bimbingan, mood, serta squad tersimpan di Cloud Firestore. PDF artikel disimpan di Cloud Storage.
-- **Mode demo:** aktif jika Firebase belum dikonfigurasi, atau jika aplikasi dijalankan dengan `flutter run --dart-define=SKRIPSIKITA_DEMO=true`. Semua data memakai data contoh lokal. Form login terisi akun demo:
+- **Mode cloud (Firebase):** mode bawaan. Aplikasi terhubung ke proyek Firebase `skripsikita-app`. Akun memakai Firebase Authentication. Milestone, referensi, jadwal dan catatan bimbingan, mood, serta squad tersimpan di Cloud Firestore. Selama proyek masih di paket Spark, PDF artikel disimpan di perangkat (lihat di bawah).
+- **Mode demo:** aktif jika Firebase tidak bisa diinisialisasi, atau jika aplikasi dijalankan dengan `flutter run --dart-define=SKRIPSIKITA_DEMO=true`. Semua data memakai data contoh lokal. Form login terisi akun demo:
   - **Email:** `rina.pratiwi@student.uc.ac.id`
   - **Password:** `password123`
 
-### Menyiapkan Firebase (sekali saja)
+### Proyek Firebase
 
-1. Buat proyek di [Firebase Console](https://console.firebase.google.com/), lalu aktifkan:
-   - **Authentication** → Sign-in method → **Email/Password**
-   - **Firestore Database** (mode produksi)
-2. Pasang CLI dan login dengan akun Google pemilik proyek:
-   ```bash
-   brew install firebase-cli
-   dart pub global activate flutterfire_cli
-   firebase login
-   ```
-3. Hubungkan aplikasi ke proyek. Perintah ini membuat `lib/firebase_options.dart` untuk Android dan iOS:
-   ```bash
-   flutterfire configure --platforms=android,ios
-   ```
-4. Terapkan aturan keamanan Firestore:
-   ```bash
-   firebase use --add
-   firebase deploy --only firestore:rules
-   ```
+Proyek `skripsikita-app` dibuat pada 17 Desember 2026 dengan paket Spark (gratis):
+
+- **Authentication:** login Email/Password aktif.
+- **Cloud Firestore:** database `(default)` di `asia-southeast2` (Jakarta). Lokasi ini tidak bisa diubah setelah database dibuat.
+- **Aturan keamanan:** `firestore.rules` sudah di-deploy.
+- **Aplikasi terdaftar:** Android dan iOS dengan id `com.skripsikita.skripsikita`. Konfigurasinya ada di `lib/firebase_options.dart`, `android/app/google-services.json`, dan `ios/Runner/GoogleService-Info.plist`.
+
+Kunci API di berkas-berkas itu bukan rahasia. Kunci itu hanya menandai proyek, sedangkan akses data dijaga oleh aturan keamanan Firestore.
+
+Perintah yang dipakai untuk menyiapkannya (butuh akses pemilik proyek):
+
+```bash
+firebase login
+firebase projects:create skripsikita-app --display-name "SkripsiKita"
+flutterfire configure --project=skripsikita-app --platforms=android,ios
+firebase firestore:databases:create "(default)" --location asia-southeast2
+firebase deploy --only auth,firestore:rules
+```
+
+`firebase.json` mencatat lokasi Firestore dan penyedia login Email/Password, jadi `firebase deploy` berikutnya tidak membuat database di lokasi lain.
 
 **Cloud Storage (PDF) dan paket Blaze.** Cloud Storage for Firebase hanya bisa dipakai pada paket Blaze. Selama proyek masih di paket Spark (gratis), PDF referensi disalin ke folder aplikasi di perangkat (`references/{uid}/{id}.pdf`), dan Firestore hanya mencatat nama berkas dan lokasinya. Setelah proyek di-upgrade ke Blaze:
 
