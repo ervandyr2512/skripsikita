@@ -22,12 +22,12 @@ void main() {
     test('anggota undangan tercatat sebagai diundang dan tidak dihitung aktif',
         () {
       final vm = SquadViewModel(SquadRepository());
-      final active = vm.squad.activeMembers.length;
+      final active = vm.squad!.activeMembers.length;
       vm.inviteMember('andre.putra@student.uc.ac.id');
       final m = vm.members.last;
       expect(m.invited, isTrue);
       expect(m.name, 'Andre');
-      expect(vm.squad.activeMembers.length, active);
+      expect(vm.squad!.activeMembers.length, active);
       expect(vm.activities.first.action, contains('mengundang Andre'));
     });
   });

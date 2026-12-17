@@ -5,6 +5,8 @@
 //  - Undang anggota lewat kode squad atau email kampus.
 //  - Aktivitas langsung muncul saat ada yang berbagi rencana / mengundang,
 //    dengan waktu relatif yang diperbarui otomatis.
+// Sprint 2 (PB-10): di mode cloud squad dibuat atau diikuti lewat kode
+// undangan, dan rencana harian anggota lain tampil langsung dari Firestore.
 
 import 'dart:async';
 
@@ -15,7 +17,30 @@ import 'package:provider/provider.dart';
 import '../../core/constants/app_constants.dart';
 import '../../models/models.dart';
 import '../../shared/widgets/gradient_card.dart';
+import '../../viewmodels/auth_viewmodel.dart';
 import '../../viewmodels/squad_viewmodel.dart';
+import '../../viewmodels/timeline_viewmodel.dart';
+
+/// Data "saya" untuk squad: nama singkat, prodi, dan BAB yang sedang
+/// dikerjakan (dari milestone terdekat).
+SquadMember squadMemberFromProfile(BuildContext context) {
+  final user = context.read<AuthViewModel>().user;
+  final full = (user?.name ?? '').trim();
+  final parts = full.split(RegExp(r'\s+')).where((w) => w.isNotEmpty).toList();
+  final name = parts.isEmpty
+      ? 'Mahasiswa'
+      : parts.length == 1
+          ? parts.first
+          : '${parts.first} ${parts[1][0].toUpperCase()}.';
+  final upcoming = context.read<TimelineViewModel>().upcomingMilestones;
+  return SquadMember(
+    name: name,
+    prodi: user?.prodi ?? '',
+    avatar: name[0].toUpperCase(),
+    currentChapter: upcoming.isEmpty ? null : upcoming.first.chapter,
+    colorValue: SquadViewModel.colorFor(full.isEmpty ? name : full),
+  );
+}
 
 class SquadScreen extends StatefulWidget {
   const SquadScreen({super.key});
@@ -46,6 +71,7 @@ class _SquadScreenState extends State<SquadScreen> {
   Widget build(BuildContext context) {
     final vm = context.watch<SquadViewModel>();
     final squad = vm.squad;
+    if (squad == null) return const _NoSquadView();
     final active = squad.activeMembers.length;
     final invited = squad.members.length - active;
 
@@ -58,6 +84,15 @@ class _SquadScreenState extends State<SquadScreen> {
             tooltip: 'Undang teman',
             icon: const Icon(Icons.person_add_alt_rounded),
             onPressed: () => _showInviteSheet(context),
+          ),
+          PopupMenuButton<String>(
+            tooltip: 'Lainnya',
+            onSelected: (v) {
+              if (v == 'leave') _confirmLeave(context, squad);
+            },
+            itemBuilder: (_) => const [
+              PopupMenuItem(value: 'leave', child: Text('Keluar dari squad')),
+            ],
           ),
         ],
       ),
@@ -151,7 +186,7 @@ class _SquadScreenState extends State<SquadScreen> {
           const SizedBox(height: 12),
           ...squad.members.map((m) => Padding(
                 padding: const EdgeInsets.only(bottom: 10),
-                child: _MemberTile(member: m),
+                child: _MemberTile(member: m, isMe: vm.isMe(m)),
               )),
           const SizedBox(height: 20),
           Row(
@@ -202,9 +237,32 @@ class _SquadScreenState extends State<SquadScreen> {
     );
   }
 
+  Future<void> _confirmLeave(BuildContext context, Squad squad) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text('Keluar dari ${squad.name}?'),
+        content: const Text(
+            'Rencana harianmu tidak lagi terlihat oleh anggota squad. Kamu bisa bergabung lagi dengan kode squad.'),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('Batal')),
+          TextButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: const Text('Keluar')),
+        ],
+      ),
+    );
+    if (ok == true && context.mounted) {
+      await context.read<SquadViewModel>().leaveSquad();
+    }
+  }
+
   void _showInviteSheet(BuildContext context) {
     final vm = context.read<SquadViewModel>();
-    final squad = vm.squad;
+    final squad = vm.squad!;
+    final emailInvite = vm.supportsEmailInvite;
     final emailController = TextEditingController();
     showModalBottomSheet(
       context: context,
@@ -221,7 +279,9 @@ class _SquadScreenState extends State<SquadScreen> {
                 style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
             const SizedBox(height: 6),
             Text(
-              '${squad.name} khusus mahasiswa bimbingan ${squad.supervisor.split(',').first}. Bagikan kode squad, atau undang lewat email kampus.',
+              emailInvite
+                  ? '${squad.name} khusus mahasiswa bimbingan ${squad.supervisor.split(',').first}. Bagikan kode squad, atau undang lewat email kampus.'
+                  : '${squad.name} khusus mahasiswa bimbingan ${squad.supervisor.split(',').first}. Bagikan kode ini. Temanmu memasukkannya lewat "Gabung dengan Kode" di tab Komunitas.',
               style: TextStyle(
                   fontSize: 13, height: 1.45, color: AppColors.textSecondary),
             ),
@@ -267,42 +327,44 @@ class _SquadScreenState extends State<SquadScreen> {
                 ],
               ),
             ),
-            const SizedBox(height: 16),
-            const Text('Atau undang lewat email kampus',
-                style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
-            const SizedBox(height: 8),
-            TextField(
-              controller: emailController,
-              keyboardType: TextInputType.emailAddress,
-              autocorrect: false,
-              decoration: const InputDecoration(
-                hintText: 'nama@student.kampus.ac.id',
-                prefixIcon: Icon(Icons.mail_outline_rounded, size: 20),
+            if (emailInvite) ...[
+              const SizedBox(height: 16),
+              const Text('Atau undang lewat email kampus',
+                  style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
+              const SizedBox(height: 8),
+              TextField(
+                controller: emailController,
+                keyboardType: TextInputType.emailAddress,
+                autocorrect: false,
+                decoration: const InputDecoration(
+                  hintText: 'nama@student.kampus.ac.id',
+                  prefixIcon: Icon(Icons.mail_outline_rounded, size: 20),
+                ),
               ),
-            ),
-            const SizedBox(height: 16),
-            ElevatedButton.icon(
-              onPressed: () {
-                final email = emailController.text.trim();
-                if (!email.contains('@') || !email.contains('.')) {
+              const SizedBox(height: 16),
+              ElevatedButton.icon(
+                onPressed: () {
+                  final email = emailController.text.trim();
+                  if (!email.contains('@') || !email.contains('.')) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                          content: Text('Masukkan email kampus yang valid')),
+                    );
+                    return;
+                  }
+                  vm.inviteMember(email);
+                  Navigator.pop(ctx);
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                        content: Text('Masukkan email kampus yang valid')),
+                    SnackBar(
+                        content: Text('Undangan terkirim ke $email'),
+                        backgroundColor: AppColors.success),
                   );
-                  return;
-                }
-                vm.inviteMember(email);
-                Navigator.pop(ctx);
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                      content: Text('Undangan terkirim ke $email'),
-                      backgroundColor: AppColors.success),
-                );
-              },
-              icon:
-                  const Icon(Icons.send_rounded, color: Colors.white, size: 18),
-              label: const Text('Kirim Undangan'),
-            ),
+                },
+                icon: const Icon(Icons.send_rounded,
+                    color: Colors.white, size: 18),
+                label: const Text('Kirim Undangan'),
+              ),
+            ],
           ],
         ),
       ),
@@ -422,6 +484,7 @@ class _DailyPlanCardState extends State<_DailyPlanCard> {
                     TextField(
                       controller: _controller,
                       maxLines: 2,
+                      maxLength: 200,
                       decoration: const InputDecoration(
                           hintText: 'mis. Tulis sub-bab 2.1 sampai jam 5 sore'),
                     ),
@@ -440,7 +503,9 @@ class _DailyPlanCardState extends State<_DailyPlanCard> {
                             return;
                           }
                           FocusScope.of(context).unfocus();
-                          context.read<SquadViewModel>().submitCheckIn(text);
+                          context.read<SquadViewModel>().submitCheckIn(text,
+                              chapter: squadMemberFromProfile(context)
+                                  .currentChapter);
                         },
                         icon: const Icon(Icons.check_rounded,
                             color: Colors.white, size: 18),
@@ -459,11 +524,11 @@ class _DailyPlanCardState extends State<_DailyPlanCard> {
 
 class _MemberTile extends StatelessWidget {
   final SquadMember member;
-  const _MemberTile({required this.member});
+  final bool isMe;
+  const _MemberTile({required this.member, required this.isMe});
 
   @override
   Widget build(BuildContext context) {
-    final isMe = member.name == SquadViewModel.me;
     final (label, color) = member.invited
         ? ('Diundang', AppColors.warning)
         : member.checkedInToday
@@ -527,6 +592,17 @@ class _MemberTile extends StatelessWidget {
                     style:
                         TextStyle(fontSize: 11, color: AppColors.textSecondary),
                   ),
+                  if (member.todayPlan != null) ...[
+                    const SizedBox(height: 4),
+                    Text('"${member.todayPlan}"',
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                            fontSize: 12,
+                            height: 1.35,
+                            fontStyle: FontStyle.italic,
+                            color: AppColors.textPrimary)),
+                  ],
                 ],
               ),
             ),
@@ -603,6 +679,268 @@ class _ActivityTile extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// Tampilan saat belum punya squad (akun cloud baru): buat squad baru atau
+/// gabung dengan kode undangan dari teman satu pembimbing.
+class _NoSquadView extends StatelessWidget {
+  const _NoSquadView();
+
+  @override
+  Widget build(BuildContext context) {
+    final busy = context.watch<SquadViewModel>().busy;
+    final supervisor =
+        context.read<AuthViewModel>().user?.supervisorLabel ?? 'pembimbingmu';
+    return Scaffold(
+      appBar: AppBar(title: const Text('Komunitas Saya')),
+      body: ListView(
+        padding: const EdgeInsets.all(20),
+        children: [
+          GradientCard(
+            gradient: AppColors.accentGradient,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Icon(Icons.groups_rounded, color: Colors.white, size: 34),
+                const SizedBox(height: 12),
+                const Text('Kamu belum punya squad',
+                    style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 18,
+                        fontWeight: FontWeight.w800)),
+                const SizedBox(height: 6),
+                Text(
+                  'Squad berisi teman satu pembimbing ($supervisor). Kalian saling berbagi rencana harian supaya tetap konsisten sampai sidang.',
+                  style: TextStyle(
+                      color: Colors.white.withValues(alpha: 0.95),
+                      fontSize: 13,
+                      height: 1.5),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 20),
+          ElevatedButton.icon(
+            onPressed: busy ? null : () => _showCreateSheet(context),
+            icon: const Icon(Icons.add_rounded, color: Colors.white),
+            label: const Text('Buat Squad Baru'),
+            style: ElevatedButton.styleFrom(
+                minimumSize: const Size.fromHeight(48)),
+          ),
+          const SizedBox(height: 12),
+          OutlinedButton.icon(
+            onPressed: busy ? null : () => _showJoinSheet(context),
+            icon: const Icon(Icons.vpn_key_outlined),
+            label: const Text('Gabung dengan Kode'),
+            style: OutlinedButton.styleFrom(
+                minimumSize: const Size.fromHeight(48)),
+          ),
+          if (busy) ...[
+            const SizedBox(height: 20),
+            const Center(child: CircularProgressIndicator()),
+          ],
+          const SizedBox(height: 24),
+          Text(
+            'Yang dibagikan ke squad hanya rencana harian dan BAB yang sedang dikerjakan. Mood tetap pribadi.',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+                fontSize: 12, height: 1.45, color: AppColors.textSecondary),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _showCreateSheet(BuildContext context) async {
+    final user = context.read<AuthViewModel>().user;
+    final supervisor = user?.supervisor.trim() ?? '';
+    final firstName = supervisor.isEmpty
+        ? ''
+        : supervisor
+            .replaceAll(RegExp(r'^(Dr\.|Prof\.|Ir\.)\s*'), '')
+            .split(RegExp(r'[\s,]'))
+            .first;
+    final nameCtrl = TextEditingController(
+        text: firstName.isEmpty ? '' : 'Squad Bimbingan $firstName');
+    final descCtrl = TextEditingController(
+        text:
+            'Teman satu pembimbing. Saling berbagi rencana harian sampai sidang.');
+    final name = await showModalBottomSheet<String>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (ctx) => Padding(
+        padding: EdgeInsets.fromLTRB(
+            20, 0, 20, 24 + MediaQuery.of(ctx).viewInsets.bottom),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text('Buat Squad Baru',
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+            const SizedBox(height: 16),
+            TextField(
+              controller: nameCtrl,
+              maxLength: 40,
+              textCapitalization: TextCapitalization.words,
+              decoration: const InputDecoration(labelText: 'Nama squad'),
+            ),
+            const SizedBox(height: 8),
+            TextField(
+              controller: descCtrl,
+              maxLines: 2,
+              maxLength: 120,
+              decoration: const InputDecoration(labelText: 'Deskripsi singkat'),
+            ),
+            const SizedBox(height: 12),
+            ElevatedButton(
+              onPressed: () {
+                final n = nameCtrl.text.trim();
+                if (n.length < 3) {
+                  ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+                      content: Text('Nama squad minimal 3 huruf')));
+                  return;
+                }
+                Navigator.pop(ctx, n);
+              },
+              style: ElevatedButton.styleFrom(
+                  minimumSize: const Size.fromHeight(46)),
+              child: const Text('Buat Squad'),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (name == null || !context.mounted) return;
+    final vm = context.read<SquadViewModel>();
+    final error = await vm.createSquad(
+      name: name,
+      description: descCtrl.text,
+      supervisor: user?.supervisorLabel ?? '',
+      me: squadMemberFromProfile(context),
+    );
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+      content: Text(error ??
+          'Squad dibuat! Bagikan kode undangannya lewat tombol Undang di kanan atas.'),
+      backgroundColor: error == null ? AppColors.success : null,
+    ));
+  }
+
+  Future<void> _showJoinSheet(BuildContext context) async {
+    final vm = context.read<SquadViewModel>();
+    final me = squadMemberFromProfile(context);
+    final joined = await showModalBottomSheet<bool>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (_) => JoinSquadSheet(onJoin: (code) => vm.joinSquad(code, me)),
+    );
+    if (joined != true || !context.mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+      content: Text('Berhasil bergabung ke ${vm.squad?.name ?? 'squad'}!'),
+      backgroundColor: AppColors.success,
+    ));
+  }
+}
+
+/// Lembar isian kode undangan. Tetap terbuka bila kode salah supaya
+/// pengguna bisa langsung memperbaikinya.
+class JoinSquadSheet extends StatefulWidget {
+  /// Mengembalikan pesan galat, atau null bila berhasil bergabung.
+  final Future<String?> Function(String code) onJoin;
+
+  const JoinSquadSheet({super.key, required this.onJoin});
+
+  @override
+  State<JoinSquadSheet> createState() => _JoinSquadSheetState();
+}
+
+class _JoinSquadSheetState extends State<JoinSquadSheet> {
+  final _code = TextEditingController();
+  String? _error;
+  bool _busy = false;
+
+  @override
+  void dispose() {
+    _code.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submit() async {
+    final code = _code.text.trim();
+    if (code.length != 6) {
+      setState(() => _error = 'Kode terdiri dari 6 huruf/angka.');
+      return;
+    }
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    final error = await widget.onJoin(code);
+    if (!mounted) return;
+    if (error == null) {
+      Navigator.pop(context, true);
+    } else {
+      setState(() {
+        _busy = false;
+        _error = error;
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.fromLTRB(
+          20, 0, 20, 24 + MediaQuery.of(context).viewInsets.bottom),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text('Gabung dengan Kode',
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+          const SizedBox(height: 6),
+          Text('Minta kode squad (6 huruf/angka) dari teman satu pembimbing.',
+              style: TextStyle(
+                  fontSize: 13, height: 1.45, color: AppColors.textSecondary)),
+          const SizedBox(height: 16),
+          TextField(
+            controller: _code,
+            autofocus: true,
+            enabled: !_busy,
+            maxLength: 6,
+            autocorrect: false,
+            textCapitalization: TextCapitalization.characters,
+            textInputAction: TextInputAction.done,
+            onChanged: (_) {
+              if (_error != null) setState(() => _error = null);
+            },
+            onSubmitted: (_) => _submit(),
+            style: const TextStyle(
+                fontSize: 22, fontWeight: FontWeight.w800, letterSpacing: 4),
+            decoration: InputDecoration(
+              hintText: 'KODE',
+              errorText: _error,
+              errorMaxLines: 3,
+            ),
+          ),
+          const SizedBox(height: 12),
+          ElevatedButton(
+            onPressed: _busy ? null : _submit,
+            style: ElevatedButton.styleFrom(
+                minimumSize: const Size.fromHeight(46)),
+            child: _busy
+                ? const SizedBox(
+                    width: 20,
+                    height: 20,
+                    child: CircularProgressIndicator(strokeWidth: 2))
+                : const Text('Gabung'),
+          ),
+        ],
       ),
     );
   }

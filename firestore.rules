@@ -1,14 +1,46 @@
 rules_version = '2';
 
-// Aturan keamanan Cloud Firestore SkripsiKita (Sprint 1, PB-03).
-// Setiap mahasiswa hanya boleh membaca dan mengubah datanya sendiri:
-//   users/{uid}                  -> profil
-//   users/{uid}/milestones/{id}  -> milestone
-//   users/{uid}/references/{id}  -> referensi
+// Aturan keamanan Cloud Firestore SkripsiKita.
+// Sprint 1 (PB-03): setiap mahasiswa hanya boleh membaca dan mengubah datanya
+// sendiri:
+//   users/{uid}                     -> profil
+//   users/{uid}/{koleksi}/{id}      -> milestone, referensi, bimbingan, mood,
+//                                      penanda squad (meta/squad)
+// Sprint 2 (PB-10): squad bersama antarakun:
+//   squads/{id}                     -> hanya anggota yang boleh membaca
+//   squads/{id}/members/{uid}       -> bergabung hanya dengan kode undangan
+//   squads/{id}/activities/{id}     -> anggota menulis atas namanya sendiri
+//   squadCodes/{kode}               -> dibaca satu per satu, tidak bisa didaftar
 service cloud.firestore {
   match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
     function isOwner(uid) {
-      return request.auth != null && request.auth.uid == uid;
+      return signedIn() && request.auth.uid == uid;
+    }
+
+    function squadPath(squadId) {
+      return /databases/$(database)/documents/squads/$(squadId);
+    }
+
+    function memberPath(squadId, uid) {
+      return /databases/$(database)/documents/squads/$(squadId)/members/$(uid);
+    }
+
+    function isMember(squadId) {
+      return signedIn() && exists(memberPath(squadId, request.auth.uid));
+    }
+
+    // Untuk tulisan dalam satu batch (mis. bergabung sekaligus menulis
+    // aktivitas "bergabung"), keanggotaan dicek setelah batch diterapkan.
+    function isMemberAfter(squadId) {
+      return signedIn() && existsAfter(memberPath(squadId, request.auth.uid));
+    }
+
+    function text(v, max) {
+      return v is string && v.size() <= max;
     }
 
     match /users/{uid} {
@@ -16,6 +48,45 @@ service cloud.firestore {
 
       match /{collection}/{docId} {
         allow read, write: if isOwner(uid);
+      }
+    }
+
+    match /squadCodes/{code} {
+      // get saja: kode harus diketahui, daftar semua kode tidak bisa dibaca.
+      allow get: if signedIn();
+      // Kode hanya bisa dibuat bersama squad-nya, oleh pemilik squad, dan
+      // tidak bisa menimpa kode yang sudah dipakai squad lain.
+      allow create: if signedIn()
+        && request.resource.data.ownerUid == request.auth.uid
+        && getAfter(squadPath(request.resource.data.squadId)).data.ownerUid == request.auth.uid
+        && getAfter(squadPath(request.resource.data.squadId)).data.inviteCode == code;
+    }
+
+    match /squads/{squadId} {
+      allow read: if isMember(squadId);
+      allow create: if signedIn()
+        && request.resource.data.ownerUid == request.auth.uid
+        && text(request.resource.data.name, 60)
+        && existsAfter(/databases/$(database)/documents/squadCodes/$(request.resource.data.inviteCode));
+
+      match /members/{uid} {
+        allow read: if isMember(squadId);
+        // Bergabung: hanya atas nama sendiri dan dengan kode squad yang benar.
+        allow create: if isOwner(uid)
+          && request.resource.data.code == getAfter(squadPath(squadId)).data.inviteCode
+          && text(request.resource.data.name, 60);
+        // Mengubah rencana harian sendiri; kode tidak boleh diganti.
+        allow update: if isOwner(uid)
+          && request.resource.data.code == resource.data.code
+          && (!('plan' in request.resource.data) || text(request.resource.data.plan, 300));
+        allow delete: if isOwner(uid);
+      }
+
+      match /activities/{activityId} {
+        allow read: if isMember(squadId);
+        allow create: if isMemberAfter(squadId)
+          && request.resource.data.uid == request.auth.uid
+          && text(request.resource.data.action, 400);
       }
     }
 

@@ -34,6 +34,40 @@ cek "B menulis ke data milik A"      403 "$(http -X PATCH "$FS/users/$UA/referen
 cek "Tanpa login membaca data A"     403 "$(http "$FS/users/$UA/milestones/m1")"
 cek "A menulis di luar users/{uid}"  403 "$(http -X PATCH "$FS/umum/x" -H "Authorization: Bearer $TA" -H 'Content-Type: application/json' -d "$DOC")"
 
+echo "Squad bersama (Sprint 2, PB-10)"
+read TC UC < <(daftar "c.$RANDOM@uji.skripsikita.test")
+ROOT="projects/demo-skripsikita/databases/(default)/documents"
+SQ="sq$RANDOM"; KODE="K$RANDOM"; KODE=${KODE:0:6}
+commit() { http -X POST "$FS:commit" -H "Authorization: Bearer $1" -H 'Content-Type: application/json' -d "$2"; }
+s() { printf '{"stringValue":"%s"}' "$1"; }
+tulis() { printf '{"update":{"name":"%s/%s","fields":%s}}' "$ROOT" "$1" "$2"; }
+BUAT="{\"writes\":[
+  $(tulis "squads/$SQ" "{\"name\":$(s 'Squad Uji'),\"ownerUid\":$(s $UA),\"inviteCode\":$(s $KODE)}"),
+  $(tulis "squadCodes/$KODE" "{\"squadId\":$(s $SQ),\"ownerUid\":$(s $UA)}"),
+  $(tulis "squads/$SQ/members/$UA" "{\"name\":$(s 'A'),\"code\":$(s $KODE)}"),
+  $(tulis "squads/$SQ/activities/a1" "{\"uid\":$(s $UA),\"action\":$(s 'membuat squad')}"),
+  $(tulis "users/$UA/meta/squad" "{\"squadId\":$(s $SQ)}")]}"
+cek "A membuat squad + kode undangan"     200 "$(commit "$TA" "$BUAT")"
+cek "B membaca squad sebelum bergabung"   403 "$(http "$FS/squads/$SQ" -H "Authorization: Bearer $TB")"
+cek "B membaca kode undangan"             200 "$(http "$FS/squadCodes/$KODE" -H "Authorization: Bearer $TB")"
+cek "B mendaftar semua kode undangan"     403 "$(http "$FS/squadCodes" -H "Authorization: Bearer $TB")"
+SALAH="{\"writes\":[$(tulis "squads/$SQ/members/$UB" "{\"name\":$(s B),\"code\":$(s SALAH1)}")]}"
+cek "B bergabung dengan kode salah" 403 "$(commit "$TB" "$SALAH")"
+GABUNG="{\"writes\":[
+  $(tulis "squads/$SQ/members/$UB" "{\"name\":$(s 'B'),\"code\":$(s $KODE)}"),
+  $(tulis "squads/$SQ/activities/b1" "{\"uid\":$(s $UB),\"action\":$(s 'bergabung')}"),
+  $(tulis "users/$UB/meta/squad" "{\"squadId\":$(s $SQ)}")]}"
+cek "B bergabung dengan kode benar"       200 "$(commit "$TB" "$GABUNG")"
+cek "B membaca squad setelah bergabung"   200 "$(http "$FS/squads/$SQ" -H "Authorization: Bearer $TB")"
+cek "B membaca anggota squad"             200 "$(http "$FS/squads/$SQ/members" -H "Authorization: Bearer $TB")"
+UBAHA="{\"writes\":[$(tulis "squads/$SQ/members/$UA" "{\"name\":$(s A),\"code\":$(s $KODE),\"plan\":$(s diubah)}")]}"
+cek "B mengubah rencana milik A" 403 "$(commit "$TB" "$UBAHA")"
+PALSU="{\"writes\":[$(tulis "squads/$SQ/activities/b2" "{\"uid\":$(s $UA),\"action\":$(s palsu)}")]}"
+cek "B menulis aktivitas atas nama A" 403 "$(commit "$TB" "$PALSU")"
+cek "C (bukan anggota) membaca aktivitas" 403 "$(http "$FS/squads/$SQ/activities" -H "Authorization: Bearer $TC")"
+AMBIL="{\"writes\":[$(tulis "squads/c$SQ" "{\"name\":$(s Palsu),\"ownerUid\":$(s $UC),\"inviteCode\":$(s $KODE)}"),$(tulis "squadCodes/$KODE" "{\"squadId\":$(s c$SQ),\"ownerUid\":$(s $UC)}")]}"
+cek "C mengambil alih kode milik A" 403 "$(commit "$TC" "$AMBIL")"
+
 echo "Storage (dipakai setelah paket Blaze aktif)"
 PDF=$(mktemp); printf '%%PDF-1.4 uji' > "$PDF"
 P="users%2F$UA%2Freferences%2Fr1.pdf"

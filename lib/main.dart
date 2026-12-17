@@ -8,7 +8,7 @@
 // View kemudian membaca ViewModel via Consumer / context.watch.
 //
 // Sprint 1: jika Firebase sudah dikonfigurasi, Auth, Milestone, dan Referensi
-// memakai Firebase. Sprint 2 menambahkan bimbingan dan mood.
+// memakai Firebase. Sprint 2 menambahkan bimbingan, mood, dan squad.
 // Jika Firebase belum dikonfigurasi, semua repository memakai data contoh.
 
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -31,6 +31,7 @@ import 'repositories/firebase/firebase_auth_repository.dart';
 import 'repositories/firebase/firestore_consultation_repository.dart';
 import 'repositories/firebase/firestore_milestone_repository.dart';
 import 'repositories/firebase/firestore_reference_repository.dart';
+import 'repositories/firebase/firestore_squad_repository.dart';
 import 'repositories/firebase/firestore_wellness_repository.dart';
 import 'repositories/milestone_repository.dart';
 import 'repositories/reference_repository.dart';
@@ -82,6 +83,9 @@ class SkripsiKitaApp extends StatelessWidget {
         ChangeNotifierProvider<ConsultationRepository>(
           create: (_) => ConsultationRepository(),
         ),
+        ChangeNotifierProvider<SquadRepository>(
+          create: (_) => SquadRepository(),
+        ),
         ChangeNotifierProvider<WellnessRepository>(
           create: (_) => WellnessRepository(),
         ),
@@ -112,6 +116,12 @@ class SkripsiKitaApp extends StatelessWidget {
           uidChanges(ctx),
         ),
       ),
+      ChangeNotifierProvider<SquadRepository>(
+        create: (ctx) => FirestoreSquadRepository(
+          FirebaseFirestore.instance,
+          uidChanges(ctx),
+        ),
+      ),
       ChangeNotifierProvider<WellnessRepository>(
         create: (ctx) => FirestoreWellnessRepository(
           FirebaseFirestore.instance,
@@ -127,8 +137,6 @@ class SkripsiKitaApp extends StatelessWidget {
       providers: [
         // ===== REPOSITORIES =====
         ..._dataRepositories(),
-        // Squad (PB-10) masih memakai data contoh lokal.
-        Provider(create: (_) => SquadRepository()),
         // SkripsiBot (PB-12) tetap memakai jawaban contoh sampai layanan AI siap.
         Provider(create: (_) => ChatRepository()),
 
