@@ -323,7 +323,7 @@ class MockData {
         'duration': '10 menit',
         'category': 'Refleksi',
         'description':
-            'Tulis 3 hal positif yang terjadi hari ini, sekecil apapun. Terbukti meningkatkan kebahagiaan jangka panjang.',
+            'Tulis 3 hal positif yang terjadi hari ini, sekecil apa pun. Membantu melihat kemajuan yang sering terlewat saat sedang penat.',
         'icon': '📓',
       },
       {
@@ -339,7 +339,7 @@ class MockData {
         'duration': 'sesuai kebutuhan',
         'category': 'Profesional',
         'description':
-            'Akses gratis untuk mahasiswa aktif. Hotline mental health nasional: 119 ext. 8.',
+            'Banyak kampus menyediakan konseling gratis untuk mahasiswa aktif. Layanan Healing119 Kemenkes: telepon 119 ext. 8.',
         'icon': '📞',
       },
     ];

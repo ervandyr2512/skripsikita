@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/constants/app_constants.dart';
 import '../../models/models.dart';
@@ -188,12 +189,27 @@ class _WellnessScreenState extends State<WellnessScreen> {
                       TextStyle(color: Colors.white, fontSize: 13, height: 1.5),
                 ),
                 const SizedBox(height: 12),
-                _infoRow('📞', 'Hotline Kesehatan Mental', '119 ext. 8'),
+                // PB-08: nomor diperiksa ulang (Healing119 Kemenkes, Des 2026).
+                _infoRow('📞', 'Healing119 (Kemenkes)', '119 ext. 8 · gratis'),
                 const SizedBox(height: 6),
-                _infoRow(
-                    '🏥', 'Konselor Kampus', 'Buka Senin-Jumat, 09:00-16:00'),
+                _infoRow('💬', 'Chat WhatsApp', 'lewat healing119.id'),
                 const SizedBox(height: 6),
-                _infoRow('💬', 'Riliv Premium', 'Gratis untuk mahasiswa UC'),
+                _infoRow('🏥', 'Konselor Kampus',
+                    'Tanyakan jadwalnya ke bagian kemahasiswaan'),
+                const SizedBox(height: 14),
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton.icon(
+                    onPressed: _callHotline,
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.white,
+                      foregroundColor: AppColors.info,
+                      minimumSize: const Size.fromHeight(44),
+                    ),
+                    icon: const Icon(Icons.call_rounded),
+                    label: const Text('Telepon 119, lalu tekan 8'),
+                  ),
+                ),
               ],
             ),
           ),
@@ -228,6 +244,18 @@ class _WellnessScreenState extends State<WellnessScreen> {
         ),
       ),
     );
+  }
+
+  /// Membuka aplikasi telepon. Ekstensi 8 dipilih setelah panggilan
+  /// tersambung, jadi nomor yang dibuka cukup 119.
+  Future<void> _callHotline() async {
+    final ok = await launchUrl(Uri(scheme: 'tel', path: '119'))
+        .catchError((Object _) => false);
+    if (!ok && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+          content: Text(
+              'Perangkat ini tidak bisa menelepon. Hubungi 119 ext. 8 dari ponsel.')));
+    }
   }
 
   Widget _infoRow(String emoji, String label, String value) {
