@@ -208,10 +208,19 @@ Aplikasi memilih sumber data saat start (`lib/core/backend/app_backend.dart`):
 
 Proyek `skripsikita-app` dibuat pada 17 Desember 2026 dengan paket Spark (gratis):
 
-- **Authentication:** login Email/Password aktif.
+- **Authentication:** login Email/Password dan Google aktif.
 - **Cloud Firestore:** database `(default)` di `asia-southeast2` (Jakarta). Lokasi ini tidak bisa diubah setelah database dibuat.
 - **Aturan keamanan:** `firestore.rules` sudah di-deploy.
 - **Aplikasi terdaftar:** Android dan iOS dengan id `com.skripsikita.skripsikita`. Konfigurasinya ada di `lib/firebase_options.dart`, `android/app/google-services.json`, dan `ios/Runner/GoogleService-Info.plist`.
+
+**Masuk dengan Google.** Android memakai Credential Manager dan butuh sidik jari SHA-1 sertifikat penanda tangan APK yang terdaftar di aplikasi Android Firebase. Saat ini yang terdaftar adalah sertifikat debug laptop pengembang, yang juga dipakai untuk build rilis. Jika APK ditandatangani dengan kunci lain, daftarkan SHA-1 kunci itu lalu jalankan ulang `flutterfire configure`:
+
+```bash
+keytool -list -v -keystore ~/.android/debug.keystore -alias androiddebugkey -storepass android
+firebase apps:android:sha:create <ANDROID_APP_ID> <SHA1>
+```
+
+Di iOS, client ID dibaca dari `GoogleService-Info.plist`, dan `REVERSED_CLIENT_ID` terdaftar sebagai URL scheme di `ios/Runner/Info.plist`. Akun Google yang baru pertama kali masuk mendapat profil berisi nama dan email; NIM dan prodi tampil sebagai "belum diisi". Di mode demo, tombol ini langsung masuk sebagai akun contoh. Emulator Android harus memakai image dengan Google Play services dan RAM minimal 4 GB, karena layar tambah akun Google memakai WebView.
 
 Kunci API di berkas-berkas itu bukan rahasia. Kunci itu hanya menandai proyek, sedangkan akses data dijaga oleh aturan keamanan Firestore.
 
@@ -225,7 +234,7 @@ firebase firestore:databases:create "(default)" --location asia-southeast2
 firebase deploy --only auth,firestore:rules
 ```
 
-`firebase.json` mencatat lokasi Firestore dan penyedia login Email/Password, jadi `firebase deploy` berikutnya tidak membuat database di lokasi lain.
+`firebase.json` mencatat lokasi Firestore serta penyedia login Email/Password dan Google, jadi `firebase deploy` berikutnya tidak membuat database di lokasi lain. Email dukungan untuk layar persetujuan Google cukup diisi sekali saat penyedia Google pertama kali diaktifkan (lewat Firebase Console atau `supportEmail` di `firebase.json`), dan sengaja tidak disimpan di repo.
 
 **Cloud Storage (PDF) dan paket Blaze.** Cloud Storage for Firebase hanya bisa dipakai pada paket Blaze. Selama proyek masih di paket Spark (gratis), PDF referensi disalin ke folder aplikasi di perangkat (`references/{uid}/{id}.pdf`), dan Firestore hanya mencatat nama berkas dan lokasinya. Setelah proyek di-upgrade ke Blaze:
 

@@ -66,5 +66,17 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleTypeRole</key>
+			<string>Editor</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<!-- REVERSED_CLIENT_ID dari GoogleService-Info.plist, untuk Masuk dengan Google -->
+				<string>com.googleusercontent.apps.986737471796-cmjrhfjpf60iqetuf4k8qv4kputbhh86</string>
+			</array>
+		</dict>
+	</array>
 </dict>
 </plist>

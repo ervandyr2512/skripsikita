@@ -1,23 +1,28 @@
 // REPOSITORY: FirebaseAuthRepository
-// Akun mahasiswa memakai Firebase Authentication (email & password, dengan
-// email verifikasi). Profil akademik disimpan di Firestore: users/{uid}.
+// Akun mahasiswa memakai Firebase Authentication: email & password (dengan
+// email verifikasi) atau akun Google. Profil akademik disimpan di Firestore:
+// users/{uid}.
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 
 import '../../models/user_profile.dart';
+import '../../services/google_account_service.dart';
 import '../auth_repository.dart';
 import 'firestore_mappers.dart';
 
 class FirebaseAuthRepository extends AuthRepository {
   final FirebaseAuth _auth;
   final FirebaseFirestore _db;
+  final GoogleAccountService _google;
   UserProfile? _profile;
 
-  FirebaseAuthRepository({FirebaseAuth? auth, FirebaseFirestore? db})
+  FirebaseAuthRepository(
+      {FirebaseAuth? auth, FirebaseFirestore? db, GoogleAccountService? google})
       : _auth = auth ?? FirebaseAuth.instance,
-        _db = db ?? FirebaseFirestore.instance;
+        _db = db ?? FirebaseFirestore.instance,
+        _google = google ?? GoogleAccountService();
 
   DocumentReference<Map<String, dynamic>> _doc(String uid) =>
       _db.collection('users').doc(uid);
@@ -69,6 +74,21 @@ class FirebaseAuthRepository extends AuthRepository {
   }
 
   @override
+  Future<UserProfile?> signInWithGoogle() async {
+    final idToken = await _google.pickAccountIdToken();
+    if (idToken == null) return null;
+    try {
+      final cred = await _auth.signInWithCredential(
+          GoogleAuthProvider.credential(idToken: idToken));
+      // Akun Google baru mendapat profil minimal dari nama dan emailnya.
+      _profile = await _loadProfile(cred.user!);
+      return _profile;
+    } on FirebaseAuthException catch (e) {
+      throw AuthFailure(messageFor(e.code));
+    }
+  }
+
+  @override
   Future<UserProfile?> register({
     required String name,
     required String email,
@@ -112,6 +132,7 @@ class FirebaseAuthRepository extends AuthRepository {
   Future<void> logout() async {
     _profile = null;
     await _auth.signOut();
+    await _google.signOut();
     await resetLocalFlags();
   }
 
@@ -142,20 +163,38 @@ class FirebaseAuthRepository extends AuthRepository {
   Future<UserProfile> _loadProfile(User user) async {
     final snap = await _doc(user.uid).get();
     final data = snap.data();
-    if (data != null) return userProfileFromMap(data);
-    // Akun ada tetapi profil belum tersimpan: buat profil minimal.
+    if (data != null) {
+      final profile = userProfileFromMap(data);
+      // Profil minimal lama tersimpan dengan avatar bawaan "R"; samakan
+      // dengan huruf depan nama.
+      final initial = _initialOf(profile.name);
+      if (profile.avatarSeed != initial) {
+        profile.avatarSeed = initial;
+        _doc(user.uid)
+            .set({'avatarSeed': initial}, SetOptions(merge: true)).catchError(
+                (Object e) => debugPrint('Gagal menyimpan avatar: $e'));
+      }
+      return profile;
+    }
+    // Akun ada tetapi profil belum tersimpan (misalnya pertama kali masuk
+    // dengan Google): buat profil minimal.
+    final name = user.displayName ?? (user.email ?? '').split('@').first;
     final profile = UserProfile(
-      name: user.displayName ?? (user.email ?? '').split('@').first,
+      name: name,
       email: user.email ?? '',
       nim: '',
       prodi: '',
       semester: 1,
       supervisor: '',
       targetDefenseDate: DateTime.now().add(const Duration(days: 120)),
+      avatarSeed: _initialOf(name),
     );
     await _doc(user.uid).set(userProfileToMap(profile));
     return profile;
   }
+
+  static String _initialOf(String name) =>
+      name.trim().isNotEmpty ? name.trim()[0].toUpperCase() : 'U';
 
   /// Pesan galat Firebase Authentication dalam bahasa Indonesia.
   static String messageFor(String code) {
@@ -176,6 +215,9 @@ class FirebaseAuthRepository extends AuthRepository {
         return 'Terlalu banyak percobaan. Coba lagi beberapa menit lagi.';
       case 'network-request-failed':
         return 'Tidak ada koneksi internet.';
+      case 'account-exists-with-different-credential':
+        return 'Email ini sudah terdaftar dengan cara masuk lain. '
+            'Masuk dengan email dan password.';
       default:
         return 'Terjadi kesalahan ($code). Coba lagi.';
     }

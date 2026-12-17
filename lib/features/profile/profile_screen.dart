@@ -77,7 +77,7 @@ class ProfileScreen extends StatelessWidget {
                     borderRadius: BorderRadius.circular(20),
                   ),
                   child: Text(
-                    '${user.prodi} • Semester ${user.semester}',
+                    '${user.prodiLabel} • Semester ${user.semester}',
                     style: const TextStyle(
                       color: Colors.white,
                       fontSize: 12,
@@ -104,7 +104,7 @@ class ProfileScreen extends StatelessWidget {
                     style: TextStyle(fontWeight: FontWeight.w800, fontSize: 15),
                   ),
                   const SizedBox(height: 12),
-                  _statRow(Icons.badge_outlined, 'NIM', user.nim),
+                  _statRow(Icons.badge_outlined, 'NIM', user.nimLabel),
                   const Divider(height: 16),
                   _statRow(Icons.school_outlined, 'Pembimbing',
                       user.supervisorLabel),

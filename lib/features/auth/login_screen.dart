@@ -52,6 +52,24 @@ class _LoginScreenState extends State<LoginScreen> {
     }
   }
 
+  Future<void> _loginWithGoogle() async {
+    setState(() => _isLoading = true);
+    final vm = context.read<AuthViewModel>();
+    final ok = await vm.signInWithGoogle();
+    if (!mounted) return;
+    setState(() => _isLoading = false);
+    if (ok) {
+      context.go('/home');
+    } else if (vm.errorMessage != null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(vm.errorMessage!),
+          backgroundColor: AppColors.danger,
+        ),
+      );
+    }
+  }
+
   @override
   void dispose() {
     _emailController.dispose();
@@ -181,13 +199,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 ),
                 const SizedBox(height: 16),
                 OutlinedButton.icon(
-                  onPressed: () {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                          content: Text(
-                              'Google Sign-In akan tersedia di rilis berikutnya')),
-                    );
-                  },
+                  onPressed: _isLoading ? null : _loginWithGoogle,
                   icon: Container(
                     width: 22,
                     height: 22,

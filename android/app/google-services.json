@@ -12,7 +12,20 @@
           "package_name": "com.skripsikita.skripsikita"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "986737471796-vpukemta0e1911msc16nhuhf8c01fn44.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.skripsikita.skripsikita",
+            "certificate_hash": "cf8c715c9345c11d7ecebdc10b5822256390dcf0"
+          }
+        },
+        {
+          "client_id": "986737471796-9k31oi065depov1gl2rnpefk3org5dpi.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyBaFL3UJWkaWzCpiJVF_wwbZDhxsf73cOs"
@@ -20,7 +33,19 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "986737471796-9k31oi065depov1gl2rnpefk3org5dpi.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "986737471796-cmjrhfjpf60iqetuf4k8qv4kputbhh86.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.skripsikita.skripsikita"
+              }
+            }
+          ]
         }
       }
     }

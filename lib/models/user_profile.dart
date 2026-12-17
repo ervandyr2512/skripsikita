@@ -26,6 +26,10 @@ class UserProfile {
   String get supervisorLabel =>
       supervisor.trim().isEmpty ? 'Pembimbing belum diisi' : supervisor;
 
+  /// Akun yang masuk dengan Google belum punya NIM dan prodi.
+  String get nimLabel => nim.trim().isEmpty ? '-' : nim;
+  String get prodiLabel => prodi.trim().isEmpty ? 'Prodi belum diisi' : prodi;
+
   factory UserProfile.demo() => UserProfile(
         name: 'Rina Pratiwi',
         email: 'rina.pratiwi@student.uc.ac.id',

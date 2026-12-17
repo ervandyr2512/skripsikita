@@ -74,6 +74,12 @@ class AuthRepository {
     return user;
   }
 
+  /// Masuk dengan akun Google. Mengembalikan null jika pengguna membatalkan.
+  /// Mode demo tidak punya akun sungguhan, jadi langsung masuk sebagai akun
+  /// contoh.
+  Future<UserProfile?> signInWithGoogle() =>
+      login(UserProfile.demo().email, 'google');
+
   Future<UserProfile?> register({
     required String name,
     required String email,

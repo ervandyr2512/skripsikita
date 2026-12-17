@@ -56,13 +56,16 @@ class DefaultFirebaseOptions {
     projectId: 'skripsikita-app',
     storageBucket: 'skripsikita-app.firebasestorage.app',
   );
-
   static const FirebaseOptions ios = FirebaseOptions(
     apiKey: 'AIzaSyDBxknaI5K8KFszsU7-WFsLvAxGhrfu2io',
     appId: '1:986737471796:ios:783f5fbdeed425e55bb561',
     messagingSenderId: '986737471796',
     projectId: 'skripsikita-app',
     storageBucket: 'skripsikita-app.firebasestorage.app',
+    androidClientId:
+        '986737471796-vpukemta0e1911msc16nhuhf8c01fn44.apps.googleusercontent.com',
+    iosClientId:
+        '986737471796-cmjrhfjpf60iqetuf4k8qv4kputbhh86.apps.googleusercontent.com',
     iosBundleId: 'com.skripsikita.skripsikita',
   );
 }

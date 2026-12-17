@@ -9,7 +9,8 @@
   },
   "auth": {
     "providers": {
-      "emailPassword": true
+      "emailPassword": true,
+      "googleSignIn": {}
     }
   },
   "emulators": {

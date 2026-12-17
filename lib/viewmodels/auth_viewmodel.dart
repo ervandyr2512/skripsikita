@@ -99,6 +99,31 @@ class AuthViewModel extends ChangeNotifier {
     return true;
   }
 
+  /// true jika berhasil masuk. Jika pengguna menutup pemilih akun Google,
+  /// hasilnya false tanpa [errorMessage].
+  Future<bool> signInWithGoogle() async {
+    _isLoading = true;
+    _errorMessage = null;
+    notifyListeners();
+
+    UserProfile? user;
+    try {
+      user = await _repository.signInWithGoogle();
+    } on AuthFailure catch (e) {
+      _errorMessage = e.message;
+    }
+    _isLoading = false;
+
+    if (user == null) {
+      notifyListeners();
+      return false;
+    }
+
+    _isAuthenticated = true;
+    notifyListeners();
+    return true;
+  }
+
   Future<bool> register({
     required String name,
     required String email,
