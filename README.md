@@ -199,7 +199,7 @@ flutter build apk --debug
 
 Aplikasi memilih sumber data saat start (`lib/core/backend/app_backend.dart`):
 
-- **Mode cloud (Firebase):** aktif jika `lib/firebase_options.dart` sudah dibuat oleh `flutterfire configure`. Akun memakai Firebase Authentication, sedangkan milestone dan referensi tersimpan di Cloud Firestore. PDF artikel disimpan di Cloud Storage.
+- **Mode cloud (Firebase):** aktif jika `lib/firebase_options.dart` sudah dibuat oleh `flutterfire configure`. Akun memakai Firebase Authentication. Milestone, referensi, jadwal dan catatan bimbingan, mood, serta squad tersimpan di Cloud Firestore. PDF artikel disimpan di Cloud Storage.
 - **Mode demo:** aktif jika Firebase belum dikonfigurasi, atau jika aplikasi dijalankan dengan `flutter run --dart-define=SKRIPSIKITA_DEMO=true`. Semua data memakai data contoh lokal. Form login terisi akun demo:
   - **Email:** `rina.pratiwi@student.uc.ac.id`
   - **Password:** `password123`
@@ -239,9 +239,18 @@ Struktur data:
 | `users/{uid}` | Profil mahasiswa (nama, NIM, prodi, pembimbing, target sidang) |
 | `users/{uid}/milestones/{id}` | Milestone per BAB |
 | `users/{uid}/references/{id}` | Referensi beserta metadata DOI dan lokasi PDF |
+| `users/{uid}/consultations/{id}` | Jadwal, agenda, dan catatan hasil bimbingan (bisa dikaitkan ke milestone) |
+| `users/{uid}/moods/{epochMs}` | Catatan mood harian |
+| `users/{uid}/meta/squad` | Squad yang sedang diikuti |
+| `squads/{id}` | Squad: nama, pembimbing, kode undangan, pemilik |
+| `squads/{id}/members/{uid}` | Anggota squad dan rencana hari ini |
+| `squads/{id}/activities/{id}` | Aktivitas squad (bergabung, berbagi rencana) |
+| `squadCodes/{kode}` | Kode undangan → id squad |
 | Storage `users/{uid}/references/{id}.pdf` | Berkas PDF artikel (maks. 25 MB, hanya dengan paket Blaze) |
 
-Aturan keamanan hanya mengizinkan pemilik akun membaca dan mengubah datanya sendiri.
+Aturan keamanan hanya mengizinkan pemilik akun membaca dan mengubah datanya sendiri. Data squad hanya bisa dibaca anggotanya, dan bergabung hanya bisa dengan kode undangan yang benar.
+
+**Pengingat H-1.** Pengingat tenggat milestone (pukul 09.00 sehari sebelumnya) dan jadwal bimbingan (24 jam sebelumnya) dijadwalkan sebagai notifikasi lokal di perangkat, jadi tidak butuh server atau paket Blaze. Izin notifikasi diminta saat pengguna pertama kali menambah milestone atau menjadwalkan bimbingan, dan pengingat bisa dimatikan di Profil → Pengaturan Notifikasi.
 
 ### Menguji alur cloud dengan Firebase Emulator
 
@@ -259,25 +268,24 @@ flutter run --dart-define=SKRIPSIKITA_EMULATOR=true
 
 Emulator Android terhubung ke laptop lewat `10.0.2.2` (build debug mengizinkan HTTP ke alamat itu), sedangkan simulator iOS lewat `127.0.0.1`. Data emulator bisa dilihat di http://127.0.0.1:4000.
 
-Akun uji yang dipakai saat pengujian Sprint 1 (hanya ada di emulator, hilang saat emulator dimatikan):
+Akun uji untuk demo (hanya ada di emulator, hilang saat emulator dimatikan). Buat ulang sebelum demo beserta beberapa milestone contoh:
+
+```bash
+python3 tool/isi_data_demo.py
+```
 
 | Nama | Email | Password |
 |---|---|---|
-| Mahasiswa Uji Emulator | `mahasiswa.uji@skripsikita.test` | `UjiEmulator2026` |
+| Rina Pratiwi | `mahasiswa.uji@skripsikita.test` | `UjiEmulator2026` |
+| Dimas Arya | `teman.uji@skripsikita.test` | `UjiEmulator2026` |
+
+Untuk mencoba squad, masuk dengan akun pertama di satu perangkat dan akun kedua di perangkat lain, lalu bergabung lewat kode undangan.
 
 Uji aturan keamanan (dua akun uji mencoba membaca dan menulis data satu sama lain):
 
 ```bash
 bash tool/uji_aturan_keamanan.sh
 ```
-
----|---|
-| `users/{uid}` | Profil mahasiswa (nama, NIM, prodi, pembimbing, target sidang) |
-| `users/{uid}/milestones/{id}` | Milestone per BAB |
-| `users/{uid}/references/{id}` | Referensi beserta metadata DOI |
-| Storage `users/{uid}/references/{id}.pdf` | Berkas PDF artikel (maks. 25 MB) |
-
-Aturan keamanan hanya mengizinkan pemilik akun membaca dan mengubah datanya sendiri.
 
 ---
 
@@ -286,9 +294,9 @@ Aturan keamanan hanya mengizinkan pemilik akun membaca dan mengubah datanya send
 | # | Fitur | Deskripsi |
 |---|---|---|
 | 1 | **Smart Timeline & Milestone Tracker** | Pecah skripsi menjadi milestone kecil, visualisasi progres per BAB |
-| 2 | **Bimbingan Hub** | Pesan slot bimbingan, tulis agenda, catat hasil |
+| 2 | **Bimbingan Hub** | Jadwalkan bimbingan (jadwal bentrok ditolak), tulis agenda, catat hasil per milestone, pengingat H-1 |
 | 3 | **Reference Vault** | Simpan jurnal PDF, beri tag, generate sitasi APA |
-| 4 | **Squad (Komunitas Sebaya)** | Bergabung dengan kelompok mahasiswa, check-in harian |
+| 4 | **Squad (Komunitas Sebaya)** | Buat squad atau bergabung lewat kode undangan, berbagi rencana harian secara langsung |
 | 5 | **Wellness Corner & Mood Check** | Logging mood harian, grafik tren, konten wellness |
 | 6 | **SkripsiBot AI Assistant** | Chatbot untuk diskusi struktur BAB & metodologi (mock AI) |
 
