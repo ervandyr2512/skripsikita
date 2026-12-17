@@ -37,6 +37,7 @@ import 'repositories/milestone_repository.dart';
 import 'repositories/reference_repository.dart';
 import 'repositories/squad_repository.dart';
 import 'repositories/wellness_repository.dart';
+import 'services/reminder_service.dart';
 import 'viewmodels/viewmodels.dart';
 
 void main() async {
@@ -64,31 +65,29 @@ class SkripsiKitaApp extends StatelessWidget {
   /// true jika data disimpan di Firebase; false untuk mode demo lokal.
   final bool cloud;
 
-  const SkripsiKitaApp({
-    super.key,
-    required this.themeViewModel,
-    this.cloud = false,
-  });
+  /// Penjadwal pengingat H-1; test memakai MemoryReminderScheduler.
+  final ReminderScheduler? reminderScheduler;
+
+  const SkripsiKitaApp(
+      {super.key,
+      required this.themeViewModel,
+      this.cloud = false,
+      this.reminderScheduler});
 
   List<SingleChildWidget> _dataRepositories() {
     if (!cloud) {
       return [
         Provider<AuthRepository>(create: (_) => AuthRepository()),
         ChangeNotifierProvider<MilestoneRepository>(
-          create: (_) => MilestoneRepository(),
-        ),
+            create: (_) => MilestoneRepository()),
         ChangeNotifierProvider<ReferenceRepository>(
-          create: (_) => ReferenceRepository(),
-        ),
+            create: (_) => ReferenceRepository()),
         ChangeNotifierProvider<ConsultationRepository>(
-          create: (_) => ConsultationRepository(),
-        ),
+            create: (_) => ConsultationRepository()),
         ChangeNotifierProvider<SquadRepository>(
-          create: (_) => SquadRepository(),
-        ),
+            create: (_) => SquadRepository()),
         ChangeNotifierProvider<WellnessRepository>(
-          create: (_) => WellnessRepository(),
-        ),
+            create: (_) => WellnessRepository()),
       ];
     }
     // Repository cloud mengikuti akun yang sedang masuk lewat uidChanges.
@@ -98,9 +97,7 @@ class SkripsiKitaApp extends StatelessWidget {
       Provider<AuthRepository>(create: (_) => FirebaseAuthRepository()),
       ChangeNotifierProvider<MilestoneRepository>(
         create: (ctx) => FirestoreMilestoneRepository(
-          FirebaseFirestore.instance,
-          uidChanges(ctx),
-        ),
+            FirebaseFirestore.instance, uidChanges(ctx)),
       ),
       ChangeNotifierProvider<ReferenceRepository>(
         // Tanpa paket Blaze, PDF disimpan di perangkat (lihat AppBackend).
@@ -112,21 +109,15 @@ class SkripsiKitaApp extends StatelessWidget {
       ),
       ChangeNotifierProvider<ConsultationRepository>(
         create: (ctx) => FirestoreConsultationRepository(
-          FirebaseFirestore.instance,
-          uidChanges(ctx),
-        ),
+            FirebaseFirestore.instance, uidChanges(ctx)),
       ),
       ChangeNotifierProvider<SquadRepository>(
         create: (ctx) => FirestoreSquadRepository(
-          FirebaseFirestore.instance,
-          uidChanges(ctx),
-        ),
+            FirebaseFirestore.instance, uidChanges(ctx)),
       ),
       ChangeNotifierProvider<WellnessRepository>(
         create: (ctx) => FirestoreWellnessRepository(
-          FirebaseFirestore.instance,
-          uidChanges(ctx),
-        ),
+            FirebaseFirestore.instance, uidChanges(ctx)),
       ),
     ];
   }
@@ -165,6 +156,16 @@ class SkripsiKitaApp extends StatelessWidget {
         ChangeNotifierProvider(
           create: (ctx) => SkripsiBotViewModel(ctx.read<ChatRepository>()),
         ),
+        // Pengingat H-1 dibuat langsung (lazy: false) agar jadwal notifikasi
+        // ikut diperbarui walau layar pengaturan belum pernah dibuka.
+        ChangeNotifierProvider(
+          lazy: false,
+          create: (ctx) => ReminderViewModel(
+            reminderScheduler ?? LocalReminderScheduler(),
+            ctx.read<TimelineViewModel>(),
+            ctx.read<ConsultationViewModel>(),
+          ),
+        ),
 
         // ===== ROUTER =====
         // Dibuat sekali saja. Auth guard tetap jalan lewat refreshListenable,
@@ -185,9 +186,8 @@ class SkripsiKitaApp extends StatelessWidget {
             themeMode: dark ? ThemeMode.dark : ThemeMode.light,
             routerConfig: router,
             builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
-              value: dark
-                  ? SystemUiOverlayStyle.light
-                  : SystemUiOverlayStyle.dark,
+              value:
+                  dark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
               child: child!,
             ),
             localizationsDelegates: const [
@@ -195,7 +195,10 @@ class SkripsiKitaApp extends StatelessWidget {
               GlobalWidgetsLocalizations.delegate,
               GlobalCupertinoLocalizations.delegate,
             ],
-            supportedLocales: const [Locale('id', 'ID'), Locale('en', 'US')],
+            supportedLocales: const [
+              Locale('id', 'ID'),
+              Locale('en', 'US'),
+            ],
             locale: const Locale('id', 'ID'),
           );
         },

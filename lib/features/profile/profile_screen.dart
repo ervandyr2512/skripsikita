@@ -11,6 +11,7 @@ import '../../viewmodels/reference_viewmodel.dart';
 import '../../viewmodels/theme_viewmodel.dart';
 import '../../viewmodels/timeline_viewmodel.dart';
 import 'edit_profile_screen.dart';
+import 'notification_settings_sheet.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
@@ -165,7 +166,7 @@ class ProfileScreen extends StatelessWidget {
                     context,
                     Icons.notifications_outlined,
                     'Pengaturan Notifikasi',
-                    () => _showSnack(context, 'Pengaturan notifikasi (demo)')),
+                    () => showNotificationSettingsSheet(context)),
                 const Divider(height: 1, indent: 56),
                 _menuItem(
                     context,

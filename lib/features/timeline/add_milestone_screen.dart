@@ -6,6 +6,7 @@ import 'package:uuid/uuid.dart';
 
 import '../../core/constants/app_constants.dart';
 import '../../models/models.dart';
+import '../../viewmodels/reminder_viewmodel.dart';
 import '../../viewmodels/timeline_viewmodel.dart';
 
 class AddMilestoneScreen extends StatefulWidget {
@@ -47,6 +48,7 @@ class _AddMilestoneScreenState extends State<AddMilestoneScreen> {
       priority: _priority,
     );
     context.read<TimelineViewModel>().addMilestone(m);
+    context.read<ReminderViewModel>().askPermissionOnce();
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
         content: Text('Milestone berhasil ditambahkan ✨'),

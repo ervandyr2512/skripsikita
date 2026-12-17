@@ -8,6 +8,7 @@ import '../../core/constants/app_constants.dart';
 import '../../models/models.dart';
 import '../../viewmodels/auth_viewmodel.dart';
 import '../../viewmodels/consultation_viewmodel.dart';
+import '../../viewmodels/reminder_viewmodel.dart';
 import '../../viewmodels/timeline_viewmodel.dart';
 
 class ScheduleConsultationScreen extends StatefulWidget {
@@ -82,9 +83,10 @@ class _ScheduleConsultationScreenState
       );
       return;
     }
+    context.read<ReminderViewModel>().askPermissionOnce();
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
-        content: Text('Bimbingan terjadwal! Dosen akan menerima notifikasi 📅'),
+        content: Text('Bimbingan terjadwal! Pengingat muncul H-1 📅'),
         backgroundColor: AppColors.success,
       ),
     );

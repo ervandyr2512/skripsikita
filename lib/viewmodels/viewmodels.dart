@@ -8,3 +8,4 @@ export 'squad_viewmodel.dart';
 export 'wellness_viewmodel.dart';
 export 'skripsibot_viewmodel.dart';
 export 'theme_viewmodel.dart';
+export 'reminder_viewmodel.dart';

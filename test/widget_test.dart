@@ -16,6 +16,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:skripsikita/main.dart';
 import 'package:skripsikita/repositories/milestone_repository.dart';
 import 'package:skripsikita/repositories/reference_repository.dart';
+import 'package:skripsikita/services/reminder_service.dart';
 import 'package:skripsikita/viewmodels/theme_viewmodel.dart';
 
 void main() {
@@ -31,7 +32,9 @@ void main() {
     // semua animation & timer selesai.
     await tester.runAsync(() async {
       final themeVm = await ThemeViewModel.load();
-      await tester.pumpWidget(SkripsiKitaApp(themeViewModel: themeVm));
+      await tester.pumpWidget(SkripsiKitaApp(
+          themeViewModel: themeVm,
+          reminderScheduler: MemoryReminderScheduler()));
       await tester.pump(const Duration(milliseconds: 100));
     });
 
@@ -45,7 +48,9 @@ void main() {
     // tipe ini saat debug, jadi tes ini memastikan pendaftarannya benar.
     await tester.runAsync(() async {
       final themeVm = await ThemeViewModel.load();
-      await tester.pumpWidget(SkripsiKitaApp(themeViewModel: themeVm));
+      await tester.pumpWidget(SkripsiKitaApp(
+          themeViewModel: themeVm,
+          reminderScheduler: MemoryReminderScheduler()));
       await tester.pump(const Duration(milliseconds: 100));
     });
 
