@@ -8,7 +8,8 @@
 // View kemudian membaca ViewModel via Consumer / context.watch.
 //
 // Sprint 1: jika Firebase sudah dikonfigurasi, Auth, Milestone, dan Referensi
-// memakai Firebase. Jika belum, semua repository memakai data contoh lokal.
+// memakai Firebase. Sprint 2 menambahkan bimbingan dan mood.
+// Jika Firebase belum dikonfigurasi, semua repository memakai data contoh.
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_storage/firebase_storage.dart';
@@ -27,8 +28,10 @@ import 'repositories/auth_repository.dart';
 import 'repositories/chat_repository.dart';
 import 'repositories/consultation_repository.dart';
 import 'repositories/firebase/firebase_auth_repository.dart';
+import 'repositories/firebase/firestore_consultation_repository.dart';
 import 'repositories/firebase/firestore_milestone_repository.dart';
 import 'repositories/firebase/firestore_reference_repository.dart';
+import 'repositories/firebase/firestore_wellness_repository.dart';
 import 'repositories/milestone_repository.dart';
 import 'repositories/reference_repository.dart';
 import 'repositories/squad_repository.dart';
@@ -60,17 +63,28 @@ class SkripsiKitaApp extends StatelessWidget {
   /// true jika data disimpan di Firebase; false untuk mode demo lokal.
   final bool cloud;
 
-  const SkripsiKitaApp(
-      {super.key, required this.themeViewModel, this.cloud = false});
+  const SkripsiKitaApp({
+    super.key,
+    required this.themeViewModel,
+    this.cloud = false,
+  });
 
   List<SingleChildWidget> _dataRepositories() {
     if (!cloud) {
       return [
         Provider<AuthRepository>(create: (_) => AuthRepository()),
         ChangeNotifierProvider<MilestoneRepository>(
-            create: (_) => MilestoneRepository()),
+          create: (_) => MilestoneRepository(),
+        ),
         ChangeNotifierProvider<ReferenceRepository>(
-            create: (_) => ReferenceRepository()),
+          create: (_) => ReferenceRepository(),
+        ),
+        ChangeNotifierProvider<ConsultationRepository>(
+          create: (_) => ConsultationRepository(),
+        ),
+        ChangeNotifierProvider<WellnessRepository>(
+          create: (_) => WellnessRepository(),
+        ),
       ];
     }
     // Repository cloud mengikuti akun yang sedang masuk lewat uidChanges.
@@ -80,7 +94,9 @@ class SkripsiKitaApp extends StatelessWidget {
       Provider<AuthRepository>(create: (_) => FirebaseAuthRepository()),
       ChangeNotifierProvider<MilestoneRepository>(
         create: (ctx) => FirestoreMilestoneRepository(
-            FirebaseFirestore.instance, uidChanges(ctx)),
+          FirebaseFirestore.instance,
+          uidChanges(ctx),
+        ),
       ),
       ChangeNotifierProvider<ReferenceRepository>(
         // Tanpa paket Blaze, PDF disimpan di perangkat (lihat AppBackend).
@@ -88,6 +104,18 @@ class SkripsiKitaApp extends StatelessWidget {
           FirebaseFirestore.instance,
           uidChanges(ctx),
           storage: AppBackend.cloudStorage ? FirebaseStorage.instance : null,
+        ),
+      ),
+      ChangeNotifierProvider<ConsultationRepository>(
+        create: (ctx) => FirestoreConsultationRepository(
+          FirebaseFirestore.instance,
+          uidChanges(ctx),
+        ),
+      ),
+      ChangeNotifierProvider<WellnessRepository>(
+        create: (ctx) => FirestoreWellnessRepository(
+          FirebaseFirestore.instance,
+          uidChanges(ctx),
         ),
       ),
     ];
@@ -99,11 +127,9 @@ class SkripsiKitaApp extends StatelessWidget {
       providers: [
         // ===== REPOSITORIES =====
         ..._dataRepositories(),
-        // Item Sprint 2 (bimbingan, squad, mood) masih memakai data lokal.
-        // Di mode cloud, data pribadi (bimbingan, mood) mulai kosong.
-        Provider(create: (_) => ConsultationRepository(withSampleData: !cloud)),
+        // Squad (PB-10) masih memakai data contoh lokal.
         Provider(create: (_) => SquadRepository()),
-        Provider(create: (_) => WellnessRepository(withSampleData: !cloud)),
+        // SkripsiBot (PB-12) tetap memakai jawaban contoh sampai layanan AI siap.
         Provider(create: (_) => ChatRepository()),
 
         // ===== VIEWMODELS =====
@@ -151,8 +177,9 @@ class SkripsiKitaApp extends StatelessWidget {
             themeMode: dark ? ThemeMode.dark : ThemeMode.light,
             routerConfig: router,
             builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
-              value:
-                  dark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
+              value: dark
+                  ? SystemUiOverlayStyle.light
+                  : SystemUiOverlayStyle.dark,
               child: child!,
             ),
             localizationsDelegates: const [
@@ -160,10 +187,7 @@ class SkripsiKitaApp extends StatelessWidget {
               GlobalWidgetsLocalizations.delegate,
               GlobalCupertinoLocalizations.delegate,
             ],
-            supportedLocales: const [
-              Locale('id', 'ID'),
-              Locale('en', 'US'),
-            ],
+            supportedLocales: const [Locale('id', 'ID'), Locale('en', 'US')],
             locale: const Locale('id', 'ID'),
           );
         },

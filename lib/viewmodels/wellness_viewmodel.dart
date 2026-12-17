@@ -9,7 +9,16 @@ import '../repositories/wellness_repository.dart';
 class WellnessViewModel extends ChangeNotifier {
   final WellnessRepository _repository;
 
-  WellnessViewModel(this._repository);
+  WellnessViewModel(this._repository) {
+    // Mood bisa berubah dari luar (snapshot Firestore, perangkat lain).
+    _repository.addListener(notifyListeners);
+  }
+
+  @override
+  void dispose() {
+    _repository.removeListener(notifyListeners);
+    super.dispose();
+  }
 
   // ====== STATE ======
   Mood? _selectedMood;

@@ -4,11 +4,18 @@
 //   users/{uid}                       -> profil mahasiswa
 //   users/{uid}/milestones/{id}       -> milestone
 //   users/{uid}/references/{id}       -> referensi
+//   users/{uid}/consultations/{id}    -> jadwal & catatan bimbingan (Sprint 2)
+//   users/{uid}/moods/{epochMs}       -> catatan mood (Sprint 2)
+//   users/{uid}/meta/squad            -> squad yang diikuti (Sprint 2)
+//   squads/{id}, squads/{id}/members/{uid}, squads/{id}/activities/{id},
+//   squadCodes/{kode}                 -> squad bersama (Sprint 2)
 // Berkas PDF: Cloud Storage users/{uid}/references/{id}.pdf
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 
+import '../../models/consultation.dart';
 import '../../models/milestone.dart';
+import '../../models/mood_log.dart';
 import '../../models/reference_item.dart';
 import '../../models/user_profile.dart';
 
@@ -110,4 +117,48 @@ ReferenceItem referenceFromMap(String id, Map<String, dynamic> m) =>
       fileUrl: m['fileUrl'] as String?,
       storagePath: m['storagePath'] as String?,
       localPath: m['localPath'] as String?,
+    );
+
+// ===== Consultation =====
+Map<String, dynamic> consultationToMap(Consultation c) => {
+      'scheduledAt': Timestamp.fromDate(c.scheduledAt),
+      'durationMinutes': c.durationMinutes,
+      'agenda': c.agenda,
+      'supervisorName': c.supervisorName,
+      'notes': c.notes,
+      'completed': c.completed,
+      'milestoneId': c.milestoneId,
+      'updatedAt': FieldValue.serverTimestamp(),
+    };
+
+Consultation consultationFromMap(String id, Map<String, dynamic> m) =>
+    Consultation(
+      id: id,
+      scheduledAt: _date(m['scheduledAt']),
+      durationMinutes: (m['durationMinutes'] as num?)?.toInt() ?? 30,
+      agenda: (m['agenda'] as String?) ?? '',
+      supervisorName: (m['supervisorName'] as String?) ?? '',
+      notes: m['notes'] as String?,
+      completed: (m['completed'] as bool?) ?? false,
+      milestoneId: m['milestoneId'] as String?,
+    );
+
+// ===== MoodLog =====
+/// ID dokumen mood = waktu pencatatan dalam milidetik, sehingga satu catatan
+/// bisa dihapus lewat waktunya saja.
+String moodDocId(DateTime loggedAt) => '${loggedAt.millisecondsSinceEpoch}';
+
+Map<String, dynamic> moodToMap(MoodLog m) => {
+      'loggedAt': Timestamp.fromDate(m.loggedAt),
+      'mood': m.mood.name,
+      'note': m.note,
+    };
+
+MoodLog moodFromMap(Map<String, dynamic> m) => MoodLog(
+      loggedAt: _date(m['loggedAt']),
+      mood: Mood.values.firstWhere(
+        (v) => v.name == m['mood'],
+        orElse: () => Mood.neutral,
+      ),
+      note: m['note'] as String?,
     );

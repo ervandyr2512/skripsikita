@@ -68,7 +68,20 @@ class _ScheduleConsultationScreenState
       supervisorName: context.read<AuthViewModel>().user!.supervisorLabel,
       milestoneId: _milestoneId,
     );
-    context.read<ConsultationViewModel>().scheduleConsultation(c);
+    final clash = context.read<ConsultationViewModel>().scheduleConsultation(c);
+    if (clash != null) {
+      // PB-04: jadwal yang bentrok ditolak agar tidak ada dua sesi sekaligus.
+      final f = DateFormat('EEEE, d MMM HH:mm', 'id_ID');
+      final until = DateFormat('HH:mm', 'id_ID').format(clash.endsAt);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+              'Jadwal bentrok dengan bimbingan ${f.format(clash.scheduledAt)}–$until. Pilih jam lain.'),
+          backgroundColor: AppColors.danger,
+        ),
+      );
+      return;
+    }
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
         content: Text('Bimbingan terjadwal! Dosen akan menerima notifikasi 📅'),
